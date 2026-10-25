@@ -204,6 +204,9 @@ internal class LyricsController(
         scheduleTick()
     }
 
+    // Logcat is shared with other apps and bug reports: a track is named by a short hash of its cache key only.
+    private fun logId(query: TrackQuery) = query.cacheKey().take(LOG_ID_LENGTH)
+
     private fun trackOf(update: CarPlayNowPlaying): TrackQuery? {
         val title = update.title?.trim()?.takeIf { it.isNotEmpty() } ?: return null
         val artist = update.artist?.trim()?.takeIf { it.isNotEmpty() } ?: return null
@@ -242,19 +245,19 @@ internal class LyricsController(
                 if (forTrack != generation) return@post
                 when (outcome) {
                     is LyricsOutcome.Found -> {
-                        Log.i(TAG, "\"${query.title}\" / ${query.artist}: ${outcome.lyrics.lines.size} lines")
+                        Log.i(TAG, "track ${logId(query)}: ${outcome.lyrics.lines.size} lines")
                         lyrics = outcome.lyrics
                         clearNotice()
                         render()
                         scheduleTick()
                     }
                     LyricsOutcome.None -> {
-                        Log.i(TAG, "\"${query.title}\" / ${query.artist}: no synced lyrics (${query.durationMillis?.div(1000)} s, album ${query.album})")
+                        Log.i(TAG, "track ${logId(query)}: no synced lyrics (${query.durationMillis?.div(1000)} s)")
                         showNotice(noLyricsLabel())
                     }
                     is LyricsOutcome.Failed -> {
                         val delay = RETRY_DELAYS_MILLIS.getOrNull(attempt)
-                        Log.i(TAG, "\"${query.title}\" / ${query.artist}: lookup failed (${outcome.reason})" +
+                        Log.i(TAG, "track ${logId(query)}: lookup failed (${outcome.reason})" +
                             if (delay != null) ", retry in ${delay / 1000} s" else ", giving up")
                         // A first failure is usually gone on the retry seconds later, so it says nothing. From the
                         // second one it says so, once per track: the retries after that fail quietly.
@@ -380,6 +383,7 @@ internal class LyricsController(
         const val HINT_MILLIS = 4_000L
         const val MIN_WAIT_MILLIS = 16L
         const val TAG = "DiPlay-Lyrics"
+        const val LOG_ID_LENGTH = 8
         // Only a bare "(Remastered 2009)" or " - 2011 Remaster": a bracket that says more ("Live ..., Remaster") is kept.
         private const val EDITION_WORD = """(?:\d{4}|mono|stereo|deluxe|digital|digitally|version|edition)"""
         private val REMASTER_TAIL = Regex(

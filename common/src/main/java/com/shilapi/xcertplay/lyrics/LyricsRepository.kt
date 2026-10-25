@@ -32,7 +32,7 @@ class LyricsRepository(
     }
 
     private fun resolve(query: TrackQuery): LyricsOutcome {
-        val key = key(query)
+        val key = query.cacheKey()
         val hit = File(cacheDir, "$FILE_PREFIX$key.lrc")
         val miss = File(cacheDir, "$FILE_PREFIX$key.none")
         if (hit.isFile) {
@@ -89,12 +89,6 @@ class LyricsRepository(
         }
     }
 
-    private fun key(query: TrackQuery): String {
-        val seconds = query.durationMillis?.let { (it / 1000.0).roundToLong() } ?: 0L
-        val text = "${query.title.lowercase(Locale.ROOT)}|${query.artist.lowercase(Locale.ROOT)}|$seconds"
-        return MessageDigest.getInstance("SHA-1").digest(text.toByteArray()).joinToString("") { "%02x".format(it) }
-    }
-
     private companion object {
         const val MISS_TTL_MILLIS = 24 * 3_600_000L
         const val DURATION_SLACK_MILLIS = 20_000L
@@ -106,4 +100,10 @@ class LyricsRepository(
         // finds, and files without the prefix are removed.
         const val FILE_PREFIX = "v3-"
     }
+}
+
+internal fun TrackQuery.cacheKey(): String {
+    val seconds = durationMillis?.let { (it / 1000.0).roundToLong() } ?: 0L
+    val text = "${title.lowercase(Locale.ROOT)}|${artist.lowercase(Locale.ROOT)}|$seconds"
+    return MessageDigest.getInstance("SHA-1").digest(text.toByteArray()).joinToString("") { "%02x".format(it) }
 }
