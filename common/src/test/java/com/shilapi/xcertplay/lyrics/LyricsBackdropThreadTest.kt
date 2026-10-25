@@ -11,6 +11,7 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNotSame
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertNotEquals
+import org.junit.After
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -29,6 +30,9 @@ class LyricsBackdropThreadTest {
     private var deliveredIn = -1
     private var captureBeforeDelivery = -1
     private var delivered: Bitmap? = null
+    private val samplers = mutableListOf<LyricsBackdropSampler>()
+
+    @After fun release() = samplers.forEach { it.release() }
 
     private val handler = object : Handler(looper) {
         override fun dispatchMessage(msg: Message) {
@@ -64,7 +68,7 @@ class LyricsBackdropThreadTest {
 
     @Test
     fun theBlurDoesNotRunInTheMainThreadMessageThatCopiedThePicture() {
-        val sampler = LyricsBackdropSampler(source, { 2400 }, { 1200 }, handler)
+        val sampler = LyricsBackdropSampler(source, { 2400 }, { 1200 }, handler).also { samplers += it }
         sampler.addTarget(target)
         sampler.setNight(true)
         sampler.wake()
@@ -79,7 +83,7 @@ class LyricsBackdropThreadTest {
 
     private fun firstBackdrop(worker: Executor, onCapture: () -> Unit = {}): IntArray {
         delivered = null
-        val sampler = LyricsBackdropSampler(FrameSource { onCapture(); source.capture(it) }, { 2400 }, { 1200 }, handler, worker = worker)
+        val sampler = LyricsBackdropSampler(FrameSource { onCapture(); source.capture(it) }, { 2400 }, { 1200 }, handler, worker = worker).also { samplers += it }
         sampler.addTarget(target)
         sampler.setNight(true)
         sampler.wake()
