@@ -419,6 +419,7 @@ open class CarPlayHostActivity : ComponentActivity() {
     private var lyricsController: LyricsController? = null
     private var lyricsRail: LyricsRailView? = null
     private var lyricsPill: LyricsPillView? = null
+    private var lyricsBackdrop: LyricsBackdropSampler? = null
     private var lyricsSwipeActive = false
     // The lyrics wait for CarPlay's first frame so they never sit over a blank screen, but never for good.
     private val lyricsGate = LyricsVideoGate(SystemClock::elapsedRealtime)
@@ -1287,6 +1288,7 @@ open class CarPlayHostActivity : ComponentActivity() {
             it.addTarget(pill)
             it.addTarget(rail)
         }
+        lyricsBackdrop = backdrop
         root.addView(pill, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply {
             topMargin = dp(LyricsLayout.PILL_TOP_MARGIN_DP)
         })
@@ -2130,6 +2132,7 @@ open class CarPlayHostActivity : ComponentActivity() {
         }
         CarPlayScreen.destroyed(this)
         lyricsController?.stop()
+        lyricsBackdrop?.release()
         lyricsExecutor?.shutdown()
         if (XpengMapWindow.available(this)) {
             getSharedPreferences(AirPlayPersistence.PREFS, MODE_PRIVATE).unregisterOnSharedPreferenceChangeListener(clusterSwitchListener)

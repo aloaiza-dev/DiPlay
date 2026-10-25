@@ -5,7 +5,11 @@ import android.graphics.Rect
 import android.os.Handler
 import android.os.Looper
 import android.os.Message
+import org.junit.Assert.assertArrayEquals
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNotSame
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertNotEquals
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -13,6 +17,8 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import java.time.Duration
+import java.util.concurrent.Executor
+import java.util.concurrent.Executors
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33], manifest = Config.NONE)
@@ -69,5 +75,41 @@ class LyricsBackdropThreadTest {
             "blur and shading ran inside main-thread message $captureBeforeDelivery, the one that copied the picture",
             captureBeforeDelivery, deliveredIn,
         )
+    }
+
+    private fun firstBackdrop(worker: Executor, onCapture: () -> Unit = {}): IntArray {
+        delivered = null
+        val sampler = LyricsBackdropSampler(FrameSource { onCapture(); source.capture(it) }, { 2400 }, { 1200 }, handler, worker = worker)
+        sampler.addTarget(target)
+        sampler.setNight(true)
+        sampler.wake()
+        waitForFirstBackdrop()
+        sampler.sleep()
+        val bitmap = checkNotNull(delivered)
+        return IntArray(bitmap.width * bitmap.height).also { bitmap.getPixels(it, 0, bitmap.width, 0, 0, bitmap.width, bitmap.height) }
+    }
+
+    @Test
+    fun theCopyStaysOnTheMainThreadAndTheBlurRunsOnTheWorker() {
+        val pool = Executors.newSingleThreadExecutor()
+        val main = Thread.currentThread()
+        var captureThread: Thread? = null
+        var workerThread: Thread? = null
+        try {
+            firstBackdrop({ task -> pool.execute { workerThread = Thread.currentThread(); task.run() } }) { captureThread = Thread.currentThread() }
+        } finally {
+            pool.shutdown()
+        }
+        assertSame("TextureView.getBitmap is called on the main thread", main, captureThread)
+        assertNotSame("blur and shading run off the main thread", main, workerThread)
+    }
+
+    @Test
+    fun aWorkerThreadGivesTheSamePixelsAsRunningInline() {
+        val inline = firstBackdrop(Executor { it.run() })
+        val pool = Executors.newSingleThreadExecutor()
+        val threaded = try { firstBackdrop(pool) } finally { pool.shutdown() }
+        assertEquals(inline.size, threaded.size)
+        assertArrayEquals(inline, threaded)
     }
 }
