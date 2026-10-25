@@ -70,6 +70,7 @@ internal class LyricsBackdropSampler(
     private val bounds = Rect()
     private var active = false
     private var busy = false
+    private var released = false
     // Bumped when the sampler stops: a sample that finishes after that is dropped.
     private var epoch = 0
     private var baseMillis = BASE_INTERVAL_MILLIS
@@ -81,7 +82,7 @@ internal class LyricsBackdropSampler(
         private set
 
     private val tick: Runnable = Runnable {
-        if (!active || disabled || busy) return@Runnable
+        if (!active || disabled || busy || released) return@Runnable
         if (!sample()) scheduleNext()
     }
 
@@ -112,7 +113,7 @@ internal class LyricsBackdropSampler(
     }
 
     override fun wake() {
-        if (disabled) return
+        if (disabled || released) return
         if (!enabled()) {
             if (active || outputs.isNotEmpty()) stopAndClear()
             return
@@ -164,6 +165,7 @@ internal class LyricsBackdropSampler(
 
     /** Stops the worker thread. The sampler is not used afterwards. */
     fun release() {
+        released = true
         cancel()
         (worker as? ExecutorService)?.shutdown()
     }
@@ -220,14 +222,15 @@ internal class LyricsBackdropSampler(
                     val workStarted = nowNanos()
                     regions.forEach(::blurAndShade)
                     cost += nowNanos() - workStarted
-                } catch (_: Exception) {
-                    failed = true // a lost sample must not keep `busy` set for good
+                } catch (_: Throwable) {
+                    failed = true // an Error such as OutOfMemoryError too: a lost sample must not keep `busy` set for good
                 }
                 val deliver = Runnable { deliver(regions, sampleEpoch, cost, changed, failed) }
                 if (Looper.myLooper() == handler.looper) deliver.run() else handler.post(deliver)
             }
         } catch (_: RejectedExecutionException) {
-            busy = false // released
+            busy = false
+            adapt(DISABLE_NANOS + 1, changed = true) // a worker that refuses every sample ends in disable()
             return false
         }
         return true
@@ -236,6 +239,7 @@ internal class LyricsBackdropSampler(
     private fun deliver(regions: List<Region>, sampleEpoch: Int, costNanos: Long, changed: Boolean, failed: Boolean) {
         busy = false
         if (failed) {
+            adapt(DISABLE_NANOS + 1, changed = true) // counts as a slow run, so a worker that always fails is switched off
             scheduleNext()
             return
         }
@@ -245,26 +249,30 @@ internal class LyricsBackdropSampler(
             scheduleNext()
             return
         }
-        val started = nowNanos()
-        val now = Rect()
-        var dropped = false
-        for (region in regions) {
-            // The view may have moved or gone while the sample was away: its old backdrop no longer fits.
-            if (!region.target.backdropBounds(now) || now != region.bounds) {
-                dropped = true
-                if (outputs.remove(region.target) != null) region.target.onBackdrop(null)
-                continue
+        // The view may throw in onBackdrop: the tick chain must still go on.
+        try {
+            val started = nowNanos()
+            val now = Rect()
+            var dropped = false
+            for (region in regions) {
+                // The view moved or resized while the sample was away (the pill animates its width). The stale
+                // bitmap is not delivered, and the last one stays: plain glass would flash on every resize.
+                if (!region.target.backdropBounds(now) || now != region.bounds) {
+                    dropped = true
+                    continue
+                }
+                var out = outputs[region.target]
+                if (out == null || out.width != region.w || out.height != region.h) {
+                    out = Bitmap.createBitmap(region.w, region.h, Bitmap.Config.ARGB_8888)
+                    outputs[region.target] = out
+                }
+                out.setPixels(region.pixels, 0, region.w, 0, 0, region.w, region.h)
+                region.target.onBackdrop(out)
             }
-            var out = outputs[region.target]
-            if (out == null || out.width != region.w || out.height != region.h) {
-                out = Bitmap.createBitmap(region.w, region.h, Bitmap.Config.ARGB_8888)
-                outputs[region.target] = out
-            }
-            out.setPixels(region.pixels, 0, region.w, 0, 0, region.w, region.h)
-            region.target.onBackdrop(out)
+            adapt(costNanos + (nowNanos() - started), changed || dropped)
+        } finally {
+            scheduleNext()
         }
-        adapt(costNanos + (nowNanos() - started), changed || dropped)
-        scheduleNext()
     }
 
     // A few evenly spread pixels are enough to tell a still picture from a moving one.
