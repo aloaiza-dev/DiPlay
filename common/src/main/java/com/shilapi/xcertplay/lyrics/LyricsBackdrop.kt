@@ -6,6 +6,7 @@ import android.os.Handler
 import android.os.Looper
 import java.util.concurrent.Executor
 import java.util.concurrent.ExecutorService
+import java.util.concurrent.RejectedExecutionException
 import java.util.concurrent.Executors
 
 /** Copies the picture, scaled into [into], and says whether it could. Called on the main thread. */
@@ -97,6 +98,7 @@ internal class LyricsBackdropSampler(
     }
 
     override fun setNight(night: Boolean) {
+        if (this.night != night) epoch++ // a sample in flight was shaded for the old state: drop it
         this.night = night
     }
 
@@ -210,27 +212,49 @@ internal class LyricsBackdropSampler(
         val mainNanos = nowNanos() - started
         val sampleEpoch = epoch
         busy = true
-        worker.execute {
-            val workStarted = nowNanos()
-            regions.forEach(::blurAndShade)
-            val cost = mainNanos + (nowNanos() - workStarted)
-            val deliver = Runnable { deliver(regions, sampleEpoch, cost, changed) }
-            if (Looper.myLooper() == handler.looper) deliver.run() else handler.post(deliver)
+        try {
+            worker.execute {
+                var cost = mainNanos
+                var failed = false
+                try {
+                    val workStarted = nowNanos()
+                    regions.forEach(::blurAndShade)
+                    cost += nowNanos() - workStarted
+                } catch (_: Exception) {
+                    failed = true // a lost sample must not keep `busy` set for good
+                }
+                val deliver = Runnable { deliver(regions, sampleEpoch, cost, changed, failed) }
+                if (Looper.myLooper() == handler.looper) deliver.run() else handler.post(deliver)
+            }
+        } catch (_: RejectedExecutionException) {
+            busy = false // released
+            return false
         }
         return true
     }
 
-    private fun deliver(regions: List<Region>, sampleEpoch: Int, costNanos: Long, changed: Boolean) {
+    private fun deliver(regions: List<Region>, sampleEpoch: Int, costNanos: Long, changed: Boolean, failed: Boolean) {
         busy = false
+        if (failed) {
+            scheduleNext()
+            return
+        }
         if (sampleEpoch != epoch || !active || disabled) {
+            // A dropped sample still cost time, and the picture must be sampled again soon.
+            adapt(costNanos, changed = true)
             scheduleNext()
             return
         }
         val started = nowNanos()
         val now = Rect()
+        var dropped = false
         for (region in regions) {
-            // The view may have moved or gone while the sample was away.
-            if (!region.target.backdropBounds(now) || now != region.bounds) continue
+            // The view may have moved or gone while the sample was away: its old backdrop no longer fits.
+            if (!region.target.backdropBounds(now) || now != region.bounds) {
+                dropped = true
+                if (outputs.remove(region.target) != null) region.target.onBackdrop(null)
+                continue
+            }
             var out = outputs[region.target]
             if (out == null || out.width != region.w || out.height != region.h) {
                 out = Bitmap.createBitmap(region.w, region.h, Bitmap.Config.ARGB_8888)
@@ -239,7 +263,7 @@ internal class LyricsBackdropSampler(
             out.setPixels(region.pixels, 0, region.w, 0, 0, region.w, region.h)
             region.target.onBackdrop(out)
         }
-        adapt(costNanos + (nowNanos() - started), changed)
+        adapt(costNanos + (nowNanos() - started), changed || dropped)
         scheduleNext()
     }
 
