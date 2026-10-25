@@ -234,6 +234,8 @@ internal class LyricsController(
     // A failed lookup is not cached, so nothing would ask again until the song changed. The head unit's
     // network can be slow to come up after CarPlay connects, so ask again with growing pauses.
     private fun request(query: TrackQuery, attempt: Int) {
+        // start() checks the placement once. It can be switched off while the controller runs, and Off sends nothing.
+        if (placement() == LyricsPlacement.OFF) return
         val forTrack = generation
         repository.lookup(query, isStale = { forTrack != generation }) { _, outcome ->
             handler.post {
