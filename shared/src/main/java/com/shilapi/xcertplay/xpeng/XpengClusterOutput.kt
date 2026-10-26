@@ -3,7 +3,7 @@ package com.shilapi.xcertplay.xpeng
 import java.util.concurrent.TimeUnit
 
 internal interface XpengClusterPort {
-    /** Starts the cluster's projection and navigation state. False when the helper is not reachable. */
+    /** Starts the cluster's projection and navigation state. False when the XUI service is not reachable. */
     fun connect(): Boolean
     fun info(guidance: XpengClusterGuidance): Boolean
     fun clear()
@@ -28,13 +28,13 @@ internal class XpengClusterOutput(
         val previous = last
         if (guidance == previous) return
         // The remaining distance changes with every frame. A new arrow is sent at once, the rest at most once a second.
-        if (previous != null && guidance.roadType == previous.roadType &&
+        if (previous != null && guidance.maneuverId == previous.maneuverId &&
             nanoTime() - lastSentNs < MIN_INTERVAL_NS) return
         if (port.info(guidance)) {
             last = guidance
             lastSentNs = nanoTime()
         } else {
-            active = false // The helper restarts clean, so the next update connects again.
+            active = false // The next update connects again.
         }
     }
 

@@ -1113,7 +1113,7 @@
     <string name="last_carplay_connection_problem">마지막 CarPlay 연결(%1$s): %2$s</string>
     <string name="last_connection_attempt">마지막 연결 시도(%1$s): %2$s</string>
     <string name="settings_xpeng_cluster_guidance">XPeng 계기판 길 안내 (실험 기능)</string>
-    <string name="settings_xpeng_cluster_guidance_description">CarPlay 회전 화살표, 도로 이름, 경로의 남은 거리·시간·도착 시각을 XPeng 계기판의 길 안내 카드에 표시합니다. 차량의 ADB 연결을 사용하는 도우미를 통해 동작합니다. DiPlay에 대해 승인된 ADB 접근이 필요합니다. 한 대의 차량에서만 테스트했습니다. 계기판이 예상과 다르게 동작하면 끄세요.</string>
+    <string name="settings_xpeng_cluster_guidance_description">CarPlay 회전 화살표, 회전 지점까지의 거리, 도로 이름, 경로의 남은 거리·시간·도착 시각을 XPeng 계기판의 내비게이션 바에 표시합니다. 한 대의 차량에서만 테스트했습니다. 계기판이 예상과 다르게 동작하면 끄세요.</string>
     <string name="settings_lyrics_title">가사 (실험 기능)</string>
     <string name="settings_lyrics_off">끄기</string>
     <string name="settings_lyrics_top_pill">상단 캡슐</string>

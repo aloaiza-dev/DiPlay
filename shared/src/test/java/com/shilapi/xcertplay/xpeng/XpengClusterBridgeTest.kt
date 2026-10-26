@@ -26,7 +26,7 @@ class XpengClusterBridgeTest {
     private val port = object : XpengClusterPort {
         override fun connect() = true.also { calls += "connect" }
         override fun info(guidance: XpengClusterGuidance) = true.also {
-            calls += "${guidance.roadType}|${guidance.roadName}|${guidance.remainingMeters}|${guidance.remainingSeconds}|${guidance.arrivalTime}"
+            calls += "${guidance.maneuverId}|${guidance.street}|${guidance.turnMeters}|${guidance.tripMeters}|${guidance.tripSeconds}|${guidance.arrival}|${guidance.night}"
         }
         override fun clear() { calls += "clear" }
     }
@@ -79,7 +79,7 @@ class XpengClusterBridgeTest {
             tlv(0x0a, 0, 0, 0, 40), tlv(0x0d, 0, 0))))
         assertEquals(listOf("clear"), calls) // Apple's arrow is gone while the new app has no maneuver yet
         maneuver(0, 1, "Main St")
-        assertEquals("7|40 m · Main St|900|100|ETA2000", calls.last())
+        assertEquals("2|Main St|40|900|100|ETA2000|true", calls.last())
     }
 
     @Test
@@ -109,33 +109,30 @@ class XpengClusterBridgeTest {
         assertTrue(detected("other", "xiaopeng"))
         assertFalse(detected("BYD", "BYD"))
         assertFalse(detected("samsung", "google"))
-        assertFalse(XpengClusterBridge.available(app))
+        assertFalse(XpengClusterBridge.available())
     }
 
     @Test
-    fun `left and right arrows follow the head unit theme`() {
+    fun `the arrow set follows the head unit theme`() {
         var night = false
-        XpengClusterBridge.resetForTest(port, app, { "ETA$it" },
-            XpengClusterGuidance.Labels("Roundabout", { "Roundabout, exit $it" }, "Arrive", "Left"), { night }) { now }
+        XpengClusterBridge.resetForTest(port, app, { "ETA$it" }, { night }) { now }
         maneuver(0, 1); route(1, 120, 0)
-        assertEquals("9|Left · 120 m|3000|240|ETA1000", calls.last())
+        assertEquals("2||120|3000|240|ETA1000|false", calls.last())
         night = true; calls.clear(); now += 2_000_000_000L
         route(1, 120, 0)
-        assertEquals("7|120 m|3000|240|ETA1000", calls.last())
+        assertEquals("2||120|3000|240|ETA1000|true", calls.last())
     }
 
     @Test
-    fun `sharp turn and u-turn reach the card`() {
+    fun `sharp turn reaches the card`() {
         maneuver(0, 47); route(1, 120, 0)
-        assertEquals("9|120 m|3000|240|ETA1000", calls.last())
+        assertEquals("4||120|3000|240|ETA1000|true", calls.last())
     }
 
     @Test
-    fun `roundabout shows its words with the straight arrow`() {
-        XpengClusterBridge.resetForTest(port, app, { "ETA$it" },
-            XpengClusterGuidance.Labels("Roundabout", { "Roundabout, exit $it" }, "Arrive")) { now }
+    fun `roundabout reaches the card with its own id`() {
         maneuver(0, 30); route(1, 120, 0)
-        assertEquals("1|Roundabout, exit 3 · 120 m|3000|240|ETA1000", calls.last())
+        assertEquals("14||120|3000|240|ETA1000|true", calls.last())
     }
 
     @Test
@@ -149,13 +146,13 @@ class XpengClusterBridgeTest {
     fun `the BYD navigation switch does not stop the XPeng card`() {
         BydOutputSettings.setEnabled(app, false)
         maneuver(0, 2, "Calle 8"); route(1, 120, 0)
-        assertEquals(listOf("connect", "8|120 m · Calle 8|3000|240|ETA1000"), calls)
+        assertEquals(listOf("connect", "5|Calle 8|120|3000|240|ETA1000|true"), calls)
     }
 
     @Test
     fun `apple maneuver reaches the card with route totals`() {
         maneuver(0, 2, "Calle 8"); route(1, 120, 0)
-        assertEquals(listOf("connect", "8|120 m · Calle 8|3000|240|ETA1000"), calls)
+        assertEquals(listOf("connect", "5|Calle 8|120|3000|240|ETA1000|true"), calls)
     }
 
     @Test
@@ -163,7 +160,7 @@ class XpengClusterBridgeTest {
         maneuver(0, 2, "Calle 8"); route(1, 120, 0)
         calls.clear(); now += 2_000_000_000L
         route(1, 100, meters = 2980) // no maneuver list in this frame
-        assertEquals(listOf("8|100 m · Calle 8|2980|240|ETA1000"), calls)
+        assertEquals(listOf("5|Calle 8|100|2980|240|ETA1000|true"), calls)
     }
 
     @Test

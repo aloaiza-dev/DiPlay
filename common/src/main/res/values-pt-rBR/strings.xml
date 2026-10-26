@@ -1123,7 +1123,7 @@
     <string name="settings_wifi_direct_unsupported_help">Escolha Hotspot interno do carro ou Wi-Fi existente / Mesma LAN em Configuração de conexão e tente de novo.</string>
     <string name="wired_teardown_pending">A limpeza do USB ainda está em andamento. Desconecte o iPhone, aguarde e toque em %1$s.</string>
     <string name="settings_xpeng_cluster_guidance">Orientações no painel XPeng (experimental)</string>
-    <string name="settings_xpeng_cluster_guidance_description">Mostra as setas de conversão do CarPlay, os nomes das ruas e a distância, o tempo e a chegada restantes da rota no cartão de orientações do painel de instrumentos XPeng, por meio de um auxiliar que usa o link ADB do carro. Requer acesso ADB aprovado para o DiPlay. Testado em apenas um carro; desative se o painel se comportar de forma inesperada.</string>
+    <string name="settings_xpeng_cluster_guidance_description">Mostra as setas de conversão do CarPlay, a distância até a conversão, os nomes das ruas e a distância, o tempo e a chegada restantes da rota na barra de navegação do painel de instrumentos XPeng. Testado em apenas um carro; desative se o painel se comportar de forma inesperada.</string>
     <string name="settings_lyrics_title">Letras (experimental)</string>
     <string name="settings_lyrics_off">Desativado</string>
     <string name="settings_lyrics_top_pill">Cápsula superior</string>

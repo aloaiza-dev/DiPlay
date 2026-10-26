@@ -228,7 +228,7 @@ object BydOutputSettings {
         prefs(context).edit().putBoolean(KEY_FCE_CLUSTER, enabled).apply()
 
     /** Whether the head unit has the XPeng instrument app's output API that [XpengClusterBridge] feeds. */
-    fun xpengClusterAvailable(context: Context): Boolean = XpengClusterBridge.available(context)
+    fun xpengClusterAvailable(context: Context): Boolean = XpengClusterBridge.available()
 
     /**
      * Opt-in for [XpengClusterBridge]: it drives the cluster through a shell helper and was verified

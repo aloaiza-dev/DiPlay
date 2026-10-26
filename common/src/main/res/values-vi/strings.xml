@@ -1126,7 +1126,7 @@
     <string name="settings_wifi_direct_unsupported_help">Trong «Thiết lập kết nối», chọn «Điểm phát sóng tích hợp của xe» hoặc «Wi-Fi có sẵn / Cùng mạng LAN», rồi thử lại.</string>
     <string name="wired_teardown_pending">Vẫn đang dọn dẹp kết nối USB. Hãy rút iPhone, chờ một lát rồi nhấn “%1$s”.</string>
     <string name="settings_xpeng_cluster_guidance">Chỉ đường trên cụm đồng hồ XPeng (thử nghiệm)</string>
-    <string name="settings_xpeng_cluster_guidance_description">Hiển thị mũi tên rẽ của CarPlay, tên đường, quãng đường, thời gian còn lại và giờ đến của lộ trình trong thẻ chỉ đường của cụm đồng hồ XPeng, thông qua một trình trợ giúp dùng kết nối ADB của xe. Cần quyền truy cập ADB đã được chấp thuận cho DiPlay. Chỉ mới thử trên một xe; hãy tắt nếu cụm đồng hồ hoạt động bất thường.</string>
+    <string name="settings_xpeng_cluster_guidance_description">Hiển thị mũi tên rẽ của CarPlay, khoảng cách đến chỗ rẽ, tên đường, quãng đường, thời gian còn lại và giờ đến của lộ trình trên thanh dẫn đường của cụm đồng hồ XPeng. Chỉ mới thử trên một xe; hãy tắt nếu cụm đồng hồ hoạt động bất thường.</string>
     <string name="settings_lyrics_title">Lời bài hát (thử nghiệm)</string>
     <string name="settings_lyrics_off">Tắt</string>
     <string name="settings_lyrics_top_pill">Thanh trên cùng</string>

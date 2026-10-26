@@ -10,14 +10,15 @@ class XpengClusterOutputTest {
         val calls = mutableListOf<String>()
         var reachable = true
         override fun connect() = reachable.also { calls += "connect:$it" }
-        override fun info(guidance: XpengClusterGuidance) = reachable.also { calls += "info:${guidance.roadName}" }
+        override fun info(guidance: XpengClusterGuidance) = reachable.also { calls += "info:${guidance.street}" }
         override fun clear() { calls += "clear" }
     }
 
     private var now = 0L
     private val port = FakePort()
     private val output = XpengClusterOutput(port) { now }
-    private fun g(type: Int = 8, text: String = "100 m", meters: Int = 3000) = XpengClusterGuidance(type, text, meters, 60, "21:20")
+    private fun g(type: Int = 5, text: String = "100 m", meters: Int = 3000) =
+        XpengClusterGuidance(type, "right", 100, text, null, meters, 60, "21:20", true)
     private fun seconds(n: Int) { now += n * 1_000_000_000L }
 
     @Test
@@ -44,7 +45,7 @@ class XpengClusterOutputTest {
     @Test
     fun `a new arrow is sent at once`() {
         output.update(g()); port.calls.clear()
-        output.update(g(type = 7, text = "Left"))
+        output.update(g(type = 2, text = "Left"))
         assertEquals(listOf("info:Left"), port.calls)
     }
 

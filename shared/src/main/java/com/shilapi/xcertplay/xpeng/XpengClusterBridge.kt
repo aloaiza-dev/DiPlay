@@ -6,7 +6,6 @@ import android.os.Build
 import android.text.format.DateFormat
 import android.util.Log
 import com.shilapi.xcertplay.iap2.wire.Iap2Frame
-import com.shilapi.xcertplay.shared.R
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 import com.shilapi.xcertplay.hud.BydHudRouteState
@@ -14,40 +13,31 @@ import com.shilapi.xcertplay.hud.BydOutputSettings
 import com.shilapi.xcertplay.hud.FceNavigationState
 
 /**
- * Publishes CarPlay guidance to the directions card of XPeng's instrument cluster, through a
- * shell-UID helper ([XpengClusterTool]). Needs only its own opt-in ([BydOutputSettings.xpengCluster]),
+ * Publishes CarPlay guidance to the navigation bar of XPeng's instrument cluster, through
+ * XUI `contextinfo` ([XpengXuiClient]). Needs only its own opt-in ([BydOutputSettings.xpengCluster]),
  * not the BYD navigation output switch.
  */
 internal object XpengClusterBridge {
     private const val TAG = "DiPlay-XPeng-Cluster"
-    private const val PROVIDER = "com.xiaopeng.instrument.api.publisher"
 
     private val lock = Any()
     private val route = BydHudRouteState()
     private val navigation = FceNavigationState()
     private var output: XpengClusterOutput? = null
-    private var client: XpengClusterClient? = null
+    private var client: XpengXuiClient? = null
     private var context: Context? = null
     private var tickStarted = false
     private var clock: (Context) -> (Long) -> String = { app ->
         XpengClusterGuidance.clockFormatter(DateFormat.is24HourFormat(app))
-    }
-    private var labels: (Context) -> XpengClusterGuidance.Labels? = { app ->
-        XpengClusterGuidance.Labels(
-            roundabout = app.getString(R.string.xpeng_cluster_roundabout),
-            roundaboutExit = { app.getString(R.string.xpeng_cluster_roundabout_exit, it) },
-            arrive = app.getString(R.string.xpeng_cluster_arrive),
-            left = app.getString(R.string.xpeng_cluster_left),
-        )
     }
     // The head unit's theme, read from the app configuration. Assumes the cluster card follows it.
     private var night: (Context) -> Boolean = { app ->
         app.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
     }
 
-    /** Both must hold: an XPeng head unit, and its instrument app's output API. Other cars never see the XPeng settings. */
-    fun available(context: Context): Boolean =
-        isXpengHeadUnit() && runCatching { context.packageManager.resolveContentProvider(PROVIDER, 0) != null }.getOrDefault(false)
+    /** Both must hold: an XPeng head unit, and its XUI service. Other cars never see the XPeng settings. */
+    fun available(): Boolean =
+        isXpengHeadUnit() && XpengXuiClient.systemLookup() != null
 
     internal fun isXpengHeadUnit(): Boolean = listOf(Build.MANUFACTURER, Build.BRAND).any {
         it.contains("xpeng", ignoreCase = true) || it.contains("xiaopeng", ignoreCase = true)
@@ -56,17 +46,17 @@ internal object XpengClusterBridge {
     /** For the diagnostic report: why a blank cluster is blank. No road names or places. */
     fun report(appContext: Context): String = synchronized(lock) {
         listOf(
-            "providerVisible=${available(appContext)}",
+            "xuiAvailable=${available()}",
             "xpengOptIn=${BydOutputSettings.xpengCluster(appContext)}",
             "initialized=${context != null} routeGuidance=${route.currentApple() != null} outputActive=${output?.active == true}",
-            "helper: ${client?.lastEvent ?: "never started"}; updatesSent=${client?.sent ?: 0}",
+            "xui: ${client?.lastEvent ?: "never started"}; updatesSent=${client?.sent ?: 0}",
         ).joinToString("\n")
     }
 
     fun initialize(appContext: Context) = synchronized(lock) {
         if (context != null) return@synchronized
         context = appContext.applicationContext
-        client = XpengClusterClient(appContext).also { output = XpengClusterOutput(it) }
+        client = XpengXuiClient(appContext).also { output = XpengClusterOutput(it) }
         Log.i(TAG, "XPeng cluster output ready")
         if (!tickStarted) {
             tickStarted = true
@@ -107,9 +97,9 @@ internal object XpengClusterBridge {
         val out = output ?: return
         if (!BydOutputSettings.xpengCluster(app)) return out.stop()
         val apple = route.currentApple() ?: return out.stop()
-        // No verified arrow (roundabout, U-turn, arrival) or no route totals yet: the card has nothing
-        // true to show, and a held card would keep the last arrow with a frozen distance.
-        val guidance = XpengClusterGuidance.from(apple, labels(app), night(app), clock(app)) ?: return out.stop()
+        // No known arrow or no route totals yet: the card has nothing true to show, and a held card
+        // would keep the last arrow with a frozen distance.
+        val guidance = XpengClusterGuidance.from(apple, night(app), clock(app)) ?: return out.stop()
         out.update(guidance)
     }
 
@@ -118,7 +108,6 @@ internal object XpengClusterBridge {
         port: XpengClusterPort?,
         appContext: Context?,
         arrivalTime: (Long) -> String = { "00:00" },
-        maneuverLabels: XpengClusterGuidance.Labels? = null,
         isNight: () -> Boolean = { true },
         nanoTime: () -> Long = System::nanoTime,
     ) = synchronized(lock) {
@@ -127,7 +116,6 @@ internal object XpengClusterBridge {
         output = port?.let { XpengClusterOutput(it, nanoTime) }
         context = appContext
         clock = { arrivalTime }
-        labels = { maneuverLabels }
         night = { isNight() }
     }
 }

@@ -7138,11 +7138,7 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
     private fun xpengSettingsControls(card: LinearLayout) {
         toggle(card, getString(R.string.settings_xpeng_cluster_guidance),
             getString(R.string.settings_xpeng_cluster_guidance_description),
-            BydOutputSettings.xpengCluster(this), enabled = !adbSwitchChangePending) {
-            BydOutputSettings.setXpengCluster(this, it)
-            // The helper runs over DiPlay's own ADB key; the car asks for approval only here, never while driving.
-            if (it) checkAdbState(mayAsk = true)
-        }
+            BydOutputSettings.xpengCluster(this)) { BydOutputSettings.setXpengCluster(this, it) }
         if (XpengMapWindow.available(this)) {
             xpengMapWindowControl(card)
             // The XPeng map stream also uses this zoom (see CarPlayHostActivity.clusterDisplayConfig).

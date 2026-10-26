@@ -108,7 +108,7 @@ object BydNavigationOutputs {
             cluster.start { BydClusterBridge.initialize(app) }
         }
         if (FceClusterBridge.available()) fceCluster.start { FceClusterBridge.initialize(app) }
-        if (XpengClusterBridge.available(app)) xpengCluster.start { XpengClusterBridge.initialize(app) }
+        if (XpengClusterBridge.available()) xpengCluster.start { XpengClusterBridge.initialize(app) }
         BydClusterMapPause.initialize(app)
         BydClusterSong.attach(app)
         BydCarPlayCall.attach(app)

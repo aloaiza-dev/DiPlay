@@ -1105,7 +1105,7 @@
     <string name="settings_existing_wifi_interface">Ağ arayüzü (isteğe bağlı)</string>
     <string name="settings_existing_wifi_interface_description">Yalnızca yerel ağ (LAN) bağlantısı Android\'in Wi-Fi olarak bildirmediği bir arayüzde (örneğin eth1 üzerindeki bir USB ağ kartı) çalışan üniteler içindir. Otomatik seçilmesi için boş bırakın.</string>
     <string name="settings_xpeng_cluster_guidance">XPeng gösterge panelinde yol tarifi (deneysel)</string>
-    <string name="settings_xpeng_cluster_guidance_description">CarPlay dönüş oklarını, yol adlarını ve rotanın kalan mesafesini, süresini ve varış saatini XPeng gösterge panelinin yol tarifi kartında gösterir. Bunu, aracın ADB bağlantısını kullanan bir yardımcı ile yapar. DiPlay için onaylanmış ADB erişimi gerekir. Yalnızca bir araçta test edildi; gösterge paneli beklenmedik davranırsa kapatın.</string>
+    <string name="settings_xpeng_cluster_guidance_description">CarPlay dönüş oklarını, dönüşe kalan mesafeyi, yol adlarını ve rotanın kalan mesafesini, süresini ve varış saatini XPeng gösterge panelinin navigasyon çubuğunda gösterir. Yalnızca bir araçta test edildi; gösterge paneli beklenmedik davranırsa kapatın.</string>
     <string name="settings_lyrics_title">Şarkı sözleri (deneysel)</string>
     <string name="settings_lyrics_off">Kapalı</string>
     <string name="settings_lyrics_top_pill">Üst kapsül</string>
