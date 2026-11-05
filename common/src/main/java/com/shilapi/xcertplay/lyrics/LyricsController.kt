@@ -207,7 +207,8 @@ internal class LyricsController(
     private fun trackOf(update: CarPlayNowPlaying): TrackQuery? {
         val title = update.title?.trim()?.takeIf { it.isNotEmpty() } ?: return null
         val artist = update.artist?.trim()?.takeIf { it.isNotEmpty() } ?: return null
-        return TrackQuery(title, artist, update.album, update.durationMillis)
+        // Radio and other streams report 0. Read as a length it rejects every search hit, so treat it as unknown.
+        return TrackQuery(title, artist, update.album, update.durationMillis?.takeIf { it > 0 })
     }
 
     private fun lookUp(query: TrackQuery) {

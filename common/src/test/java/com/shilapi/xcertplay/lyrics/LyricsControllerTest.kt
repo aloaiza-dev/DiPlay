@@ -123,6 +123,16 @@ class LyricsControllerTest {
     }
 
     @Test
+    fun aZeroDurationIsLookedUpAsUnknown() {
+        val durations = mutableListOf<Long?>()
+        lrc = { durations += it.durationMillis; "[00:01.00]one\n[00:05.00]two" }
+        controller.start()
+        publish(np("Song", elapsed = 2_000L).copy(durationMillis = 0L))
+        runJobs()
+        assertEquals(listOf<Long?>(null), durations)
+    }
+
+    @Test
     fun trackChangeClearsAtOnce() {
         controller.start()
         publish(np("Song A", elapsed = 2_000L))
