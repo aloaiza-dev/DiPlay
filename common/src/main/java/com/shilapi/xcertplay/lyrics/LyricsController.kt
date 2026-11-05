@@ -28,6 +28,8 @@ internal class LyricsController(
     /** A short notice for a track with no synced lyrics, and for a lookup that failed. */
     private val noLyricsLabel: () -> String,
     private val failedLabel: () -> String,
+    /** The text of the chip that stands where the lyrics were while they are paused. */
+    private val pausedLabel: () -> String,
     private val sidePanelOpen: () -> Boolean,
     private val nowMillis: () -> Long,
     /** How much earlier the lyrics show than their timestamps say; see [LyricsTiming]. Read on every render. */
@@ -50,6 +52,8 @@ internal class LyricsController(
     // The song the driver hid, by title and artist. An album or length update, a case change or a "(Remastered)"
     // tail of the same song must not undo it. Music that stops ends it.
     private var hiddenSong: Pair<String, Set<String>>? = null
+    // Held in memory only, until the driver resumes or the session ends. A paused controller asks LRCLIB for nothing.
+    private var paused = false
 
     // Only a remaster tail is dropped from the title: a live, acoustic or remix version is another recording.
     private fun songKey(query: TrackQuery): Pair<String, Set<String>> {
@@ -102,6 +106,9 @@ internal class LyricsController(
         // The driver hides the lyrics of the song on screen, by the pill's swipe up or the rail's eye icon.
         rail.setHideAction(::hideThisSong)
         pill.setHideAction(::hideThisSong)
+        // The pill pauses by a long press and the rail by an icon. The chip on the screen resumes.
+        pill.setPauseAction(::pause)
+        rail.setPauseAction(::pause)
         // The speed hides the lyrics while driving, when asked. The pill's double tap and the rail's icons stay.
         stopSpeed = speed.observe { kmh ->
             gate.onSpeed(kmh)
@@ -135,6 +142,19 @@ internal class LyricsController(
         render()
     }
 
+    private fun pause() {
+        paused = true
+        render()
+    }
+
+    private fun resume() {
+        paused = false
+        // Tracks that changed while paused were never looked up.
+        identity?.takeIf { lyrics == null }?.let { request(it, attempt = 0) }
+        render()
+        scheduleTick()
+    }
+
     private fun switchTo(target: LyricsPlacement) {
         // A driver who double-taps knows the gesture.
         if (target == LyricsPlacement.SIDE_RAIL) saveSwitchHintCount(HINT_LIMIT)
@@ -165,7 +185,11 @@ internal class LyricsController(
         rail.setSwitchAction(null)
         pill.setHideAction(null)
         rail.setHideAction(null)
+        pill.setPauseAction(null)
+        pill.setResumeAction(null)
+        rail.setPauseAction(null)
         hiddenSong = null
+        paused = false
         pill.hide()
         rail.hide()
         backdrop?.sleep()
@@ -238,7 +262,7 @@ internal class LyricsController(
     // network can be slow to come up after CarPlay connects, so ask again with growing pauses.
     private fun request(query: TrackQuery, attempt: Int) {
         // start() checks the placement once. It can be switched off while the controller runs, and Off sends nothing.
-        if (placement() == LyricsPlacement.OFF) return
+        if (placement() == LyricsPlacement.OFF || paused) return
         val forTrack = generation
         repository.lookup(query, isStale = { forTrack != generation }) { _, outcome ->
             handler.post {
@@ -291,6 +315,18 @@ internal class LyricsController(
         val hiddenForSong = sameSong(hiddenSong, identity?.let(::songKey))
         val railBlocked = mode == LyricsPlacement.SIDE_RAIL && sidePanelOpen()
         val stopped = !playing && pausedSince?.let { nowMillis() - it >= PAUSE_HIDE_MILLIS } == true
+        pill.setResumeAction(null)
+        if (paused && mode != LyricsPlacement.OFF && videoReady() && identity != null && !hiddenForDriving && !stopped) {
+            // The chip is a pill whatever the layout, and it is the only way back: a tap resumes.
+            pill.setInteractive(true)
+            pill.setHint(false)
+            pill.setResumeAction(::resume)
+            pill.show(pausedLabel(), null, compact = true)
+            rail.hide()
+            noticeShown = true
+            nextChangeMillis = null
+            return
+        }
         if (lines == null && notice != null && mode != LyricsPlacement.OFF && videoReady() && !hiddenForDriving && !hiddenForSong && !stopped) {
             // The notice is a small pill whatever the layout: there is nothing for a rail to hold.
             pill.setInteractive(false)
@@ -306,7 +342,7 @@ internal class LyricsController(
             nextChangeMillis = null
             return
         }
-        if (mode == LyricsPlacement.OFF || !videoReady() || lines == null || position == null || suppressed || hiddenForDriving || hiddenForSong || railBlocked || stopped) {
+        if (mode == LyricsPlacement.OFF || paused || !videoReady() || lines == null || position == null || suppressed || hiddenForDriving || hiddenForSong || railBlocked || stopped) {
             // Music that stops and a car that moves fade the overlay out; every other reason clears it at once.
             val fade = hiddenForDriving || hiddenForSong || stopped || noticeShown
             noticeShown = false

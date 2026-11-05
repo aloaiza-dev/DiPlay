@@ -80,9 +80,33 @@ internal class LyricsPillView(context: Context) : ViewGroup(context), BackdropTa
         hideAction = action
     }
 
+    private var pauseAction: (() -> Unit)? = null
+    private var resumeAction: (() -> Unit)? = null
+    private val clockHandler = android.os.Handler(android.os.Looper.getMainLooper())
+    private val longPress = Runnable {
+        if (!watching || pauseAction == null) return@Runnable
+        watching = false
+        swipeTaken = true
+        forgetTap()
+        pauseAction?.invoke()
+    }
+
+    /** The action of a long press on the pill: pause the lyrics until the driver resumes them. */
+    fun setPauseAction(action: (() -> Unit)?) {
+        pauseAction = action
+    }
+
+    /** While set, the pill is the "paused" chip: a tap on it runs [action], and CarPlay never sees that touch. */
+    fun setResumeAction(action: (() -> Unit)?) {
+        resumeAction = action
+    }
+
     fun setInteractive(interactive: Boolean) {
         this.interactive = interactive
-        if (!interactive) forgetTap()
+        if (!interactive) {
+            forgetTap()
+            clockHandler.removeCallbacks(longPress)
+        }
     }
 
     /**
@@ -96,28 +120,35 @@ internal class LyricsPillView(context: Context) : ViewGroup(context), BackdropTa
             MotionEvent.ACTION_DOWN -> {
                 swipeTaken = false
                 val reach = TAP_REACH_DP * density
-                watching = interactive && (switchAction != null || hideAction != null) && visibility == VISIBLE &&
+                watching = interactive && (switchAction != null || hideAction != null || pauseAction != null || resumeAction != null) && visibility == VISIBLE &&
                     event.x >= left - reach && event.x <= right + reach &&
                         event.y >= top + translationY - reach && event.y <= bottom + translationY + reach
                 downAt = event.eventTime
                 downX = event.x
                 downY = event.y
+                if (watching && resumeAction != null) swipeTaken = true
+                else if (watching && pauseAction != null) clockHandler.postDelayed(longPress, ViewConfiguration.getLongPressTimeout().toLong())
             }
             MotionEvent.ACTION_MOVE -> if (watching) {
                 val up = downY - event.y
                 val across = abs(event.x - downX)
-                if (hideAction != null && up >= SWIPE_UP_DP * density && up >= SWIPE_DIRECTION_RATIO * across) {
+                if (resumeAction == null && hideAction != null && up >= SWIPE_UP_DP * density && up >= SWIPE_DIRECTION_RATIO * across) {
                     watching = false
                     swipeTaken = true
                     forgetTap()
                     hideAction?.invoke()
                 } else if (hypot(event.x - downX, event.y - downY) > 2 * configuration.scaledTouchSlop) {
                     watching = false
+                    clockHandler.removeCallbacks(longPress)
                     forgetTap()
                 }
             }
-            MotionEvent.ACTION_UP -> if (watching) endTouch(event)
+            MotionEvent.ACTION_UP -> {
+                clockHandler.removeCallbacks(longPress)
+                if (watching) endTouch(event)
+            }
             MotionEvent.ACTION_POINTER_DOWN, MotionEvent.ACTION_CANCEL -> {
+                clockHandler.removeCallbacks(longPress)
                 watching = false
                 forgetTap()
             }
@@ -132,6 +163,10 @@ internal class LyricsPillView(context: Context) : ViewGroup(context), BackdropTa
         val stayedPut = hypot(up.x - downX, up.y - downY) <= 2 * configuration.scaledTouchSlop
         if (!stayedPut || up.eventTime - downAt > TAP_MAX_MILLIS) {
             forgetTap()
+            return
+        }
+        resumeAction?.let {
+            it()
             return
         }
         val again = lastTapAt != NO_TAP && downAt - lastTapAt <= DOUBLE_TAP_MILLIS &&

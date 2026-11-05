@@ -43,7 +43,7 @@ class LyricsOptInTest {
             Handler(looper),
             observeNowPlaying = { listener -> onNowPlaying = listener; { onNowPlaying = null } },
             placement = { placement }, hideWhileDriving = { false }, night = { true },
-            videoReady = { true }, noLyricsLabel = { "No lyrics" }, failedLabel = { "Can't load" },
+            videoReady = { true }, noLyricsLabel = { "No lyrics" }, failedLabel = { "Can't load" }, pausedLabel = { "Lyrics paused" },
             sidePanelOpen = { false }, nowMillis = ::now, offsetMillis = { 0L },
             saveOffsetMillis = {}, savePlacement = { placement = it }, switchHintCount = { 3 }, saveSwitchHintCount = {},
         )

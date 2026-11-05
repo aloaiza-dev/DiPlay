@@ -89,6 +89,18 @@ internal class LyricsRailView(context: Context) : ViewGroup(context), BackdropTa
         visibility = GONE
         setOnClickListener { hideAction?.invoke() }
     }
+    // Pauses the lyrics until the driver resumes them. Shown while there is an action.
+    private var pauseAction: (() -> Unit)? = null
+    internal val pauseButton = ImageView(context).apply {
+        setImageResource(R.drawable.ic_lyrics_pause)
+        scaleType = ImageView.ScaleType.FIT_CENTER
+        isClickable = true
+        isFocusable = false
+        contentDescription = context.getString(R.string.lyrics_control_pause)
+        importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_YES
+        visibility = GONE
+        setOnClickListener { pauseAction?.invoke() }
+    }
     internal val laterButton = controlButton(R.string.lyrics_control_later, earlier = false)
     internal val earlierButton = controlButton(R.string.lyrics_control_earlier, earlier = true)
     internal val timingValue = lyricsLine(context).apply { maxLines = 1; gravity = Gravity.CENTER }
@@ -112,6 +124,7 @@ internal class LyricsRailView(context: Context) : ViewGroup(context), BackdropTa
         addView(gearButton)
         addView(pillButton)
         addView(hideButton)
+        addView(pauseButton)
         addView(timingStrip)
         rebuildRows()
         applyTheme()
@@ -143,7 +156,14 @@ internal class LyricsRailView(context: Context) : ViewGroup(context), BackdropTa
         refreshControls()
     }
 
+    /** The action of the pause icon in the top row: pause the lyrics until the driver resumes them. */
+    fun setPauseAction(action: (() -> Unit)?) {
+        pauseAction = action
+        refreshControls()
+    }
+
     private fun refreshControls() {
+        pauseButton.visibility = if (pauseAction != null) VISIBLE else GONE
         hideButton.visibility = if (hideAction != null) VISIBLE else GONE
         pillButton.visibility = if (switchAction != null) VISIBLE else GONE
         gearButton.visibility = if (controlConfigured) VISIBLE else GONE
@@ -290,7 +310,7 @@ internal class LyricsRailView(context: Context) : ViewGroup(context), BackdropTa
         for (row in rows) {
             if (row.visibility != GONE) row.measure(MeasureSpec.makeMeasureSpec(inner, MeasureSpec.AT_MOST), MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED))
         }
-        for (button in listOf(gearButton, pillButton, hideButton)) {
+        for (button in listOf(gearButton, pillButton, pauseButton, hideButton)) {
             button.measure(MeasureSpec.makeMeasureSpec(gearSize(), MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(gearSize(), MeasureSpec.EXACTLY))
         }
         timingStrip.measure(MeasureSpec.makeMeasureSpec(inner, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(stripHeight(), MeasureSpec.EXACTLY))
@@ -312,8 +332,11 @@ internal class LyricsRailView(context: Context) : ViewGroup(context), BackdropTa
         val edge = (CONTROL_EDGE_EM * textPx()).toInt()
         val gear = gearSize()
         gearButton.layout(width - edge - gear, edge, width - edge, edge + gear)
+        // Four icons share the top row: the pill icon at the start, the gear at the end, two between.
+        val span = width - 2 * edge - gear
         pillButton.layout(edge, edge, edge + gear, edge + gear)
-        hideButton.layout((width - gear) / 2, edge, (width + gear) / 2, edge + gear)
+        pauseButton.layout(edge + span / 3, edge, edge + span / 3 + gear, edge + gear)
+        hideButton.layout(edge + 2 * span / 3, edge, edge + 2 * span / 3 + gear, edge + gear)
         val stripBottom = (b - t) - (STRIP_BOTTOM_EM * textPx()).toInt()
         timingStrip.layout(padH().toInt(), stripBottom - stripHeight(), width - padH().toInt(), stripBottom)
         applyPose()
@@ -484,7 +507,7 @@ internal class LyricsRailView(context: Context) : ViewGroup(context), BackdropTa
             }
         }
         timingValue.setTextColor(colors.next)
-        for (button in listOf(gearButton, pillButton, hideButton)) {
+        for (button in listOf(gearButton, pillButton, pauseButton, hideButton)) {
             button.background = StateListDrawable().apply {
                 addState(intArrayOf(android.R.attr.state_pressed), GradientDrawable().apply {
                     setColor(ink or PRESSED_FILL)
@@ -493,6 +516,7 @@ internal class LyricsRailView(context: Context) : ViewGroup(context), BackdropTa
             }
         }
         pillButton.setColorFilter(colors.next)
+        pauseButton.setColorFilter(colors.next)
         hideButton.setColorFilter(colors.next)
         gearButton.setColorFilter(if (timingStrip.visibility == VISIBLE) colors.current else colors.next)
     }
@@ -503,6 +527,7 @@ internal class LyricsRailView(context: Context) : ViewGroup(context), BackdropTa
         val pad = (GEAR_PADDING_FRACTION * gearSize()).toInt()
         gearButton.setPadding(pad, pad, pad, pad)
         pillButton.setPadding(pad, pad, pad, pad)
+        pauseButton.setPadding(pad, pad, pad, pad)
         hideButton.setPadding(pad, pad, pad, pad)
         applyControlTheme()
     }

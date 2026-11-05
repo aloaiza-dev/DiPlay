@@ -45,7 +45,7 @@ class LyricsLogPrivacyTest {
             Handler(looper),
             observeNowPlaying = { listener -> onNowPlaying = listener; { onNowPlaying = null } },
             placement = { LyricsPlacement.TOP_PILL }, hideWhileDriving = { false }, night = { true },
-            videoReady = { true }, noLyricsLabel = { "No lyrics" }, failedLabel = { "Can't load" },
+            videoReady = { true }, noLyricsLabel = { "No lyrics" }, failedLabel = { "Can't load" }, pausedLabel = { "Lyrics paused" },
             sidePanelOpen = { false }, nowMillis = ::now, offsetMillis = { 0L },
             saveOffsetMillis = {}, savePlacement = {}, switchHintCount = { 3 }, saveSwitchHintCount = {},
         )

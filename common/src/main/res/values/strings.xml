@@ -1080,6 +1080,8 @@
     <string name="lyrics_control_hide">Hide lyrics for this song</string>
     <string name="lyrics_hint_double_tap">Double-tap for the side view</string>
     <string name="lyrics_notice_none">♪ No lyrics</string>
+    <string name="lyrics_control_pause">Pause lyrics</string>
+    <string name="lyrics_paused">Lyrics paused · tap to resume</string>
     <string name="lyrics_notice_failed">♪ Can’t load lyrics</string>
     <string name="settings_lyrics_blur">Blurred glass</string>
     <string name="settings_lyrics_blur_description">Blurs the CarPlay picture behind the lyrics, so the glass takes its colours. Uses a little processor time and turns itself off if the head unit is too slow.</string>

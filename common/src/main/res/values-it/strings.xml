@@ -1065,6 +1065,8 @@
     <string name="lyrics_control_hide">Nascondi i testi di questo brano</string>
     <string name="lyrics_hint_double_tap">Tocca due volte per la vista laterale</string>
     <string name="lyrics_notice_none">♪ Nessun testo</string>
+    <string name="lyrics_control_pause">Metti in pausa i testi</string>
+    <string name="lyrics_paused">Testi in pausa · tocca per riprendere</string>
     <string name="lyrics_notice_failed">♪ Impossibile caricare il testo</string>
     <string name="settings_lyrics_blur">Vetro sfocato</string>
     <string name="settings_lyrics_blur_description">Sfoca l’immagine di CarPlay dietro i testi, così il vetro ne prende i colori. Usa un po’ di processore e si disattiva da solo se l’autoradio è lenta.</string>

@@ -977,6 +977,8 @@
     <string name="lyrics_control_hide">Ocultar la letra de esta canción</string>
     <string name="lyrics_hint_double_tap">Toca dos veces para la vista lateral</string>
     <string name="lyrics_notice_none">♪ Sin letra</string>
+    <string name="lyrics_control_pause">Pausar la letra</string>
+    <string name="lyrics_paused">Letra en pausa · toca para reanudar</string>
     <string name="lyrics_notice_failed">♪ No se pudo cargar la letra</string>
     <string name="settings_lyrics_blur">Cristal difuminado</string>
     <string name="settings_lyrics_blur_description">Difumina la imagen de CarPlay detrás de la letra para que el cristal tome sus colores. Usa algo de procesador y se desactiva solo si la unidad principal es lenta.</string>

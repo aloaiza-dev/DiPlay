@@ -551,6 +551,23 @@ class LyricsOverlayViewsTest {
     }
 
     @Test
+    fun theChipTakesAnyTouchOnItAndResumesOnATapOnly() {
+        var resumes = 0
+        val pill = pillForSwipes { }
+        pill.setResumeAction { resumes++ }
+        val taken = swipe(pill, upBy = 150f)
+        assertEquals("a drag over the chip resumes nothing", 0, resumes)
+        assertTrue("CarPlay never sees a touch on the chip", taken.all { it })
+        val down = MotionEvent.obtain(0L, 0L, MotionEvent.ACTION_DOWN, 50f, 300f, 0)
+        val up = MotionEvent.obtain(0L, 60L, MotionEvent.ACTION_UP, 50f, 300f, 0)
+        assertTrue(pill.onHostTouch(down))
+        assertTrue(pill.onHostTouch(up))
+        down.recycle()
+        up.recycle()
+        assertEquals(1, resumes)
+    }
+
+    @Test
     fun aSwipeUpOnThePillHidesItAndTheHostMustNotPassTheRestOnToCarPlay() {
         var hides = 0
         val pill = pillForSwipes { hides++ }
@@ -772,6 +789,22 @@ class LyricsOverlayViewsTest {
         val (x, y) = centreOf(rail.pillButton)
         assertTrue(touchAt(rail, x, y))
         assertFalse(touchAt(rail, rail.width / 2f, rail.height / 2f))
+    }
+
+    @Test
+    fun thePauseButtonShowsWithAPauseActionAndRunsIt() {
+        var pauses = 0
+        val (rail, root) = controlledRail()
+        assertEquals(View.GONE, rail.pauseButton.visibility)
+        rail.setPauseAction { pauses++ }
+        rail.setHideAction { }
+        rail.setSwitchAction { }
+        relayout(root)
+        assertEquals(View.VISIBLE, rail.pauseButton.visibility)
+        rail.pauseButton.performClick()
+        assertEquals(1, pauses)
+        val buttons = listOf(rail.pillButton, rail.pauseButton, rail.hideButton, rail.gearButton)
+        buttons.zipWithNext { a, b -> assertTrue("icons do not overlap", a.right <= b.left) }
     }
 
     @Test

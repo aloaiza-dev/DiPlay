@@ -1315,6 +1315,7 @@ open class CarPlayHostActivity : ComponentActivity() {
             night = { darkMode },
             noLyricsLabel = { getString(R.string.lyrics_notice_none) },
             failedLabel = { getString(R.string.lyrics_notice_failed) },
+            pausedLabel = { getString(R.string.lyrics_paused) },
             backdrop = backdrop,
             videoReady = ::lyricsVideoReady,
             sidePanelOpen = { sidePanel?.visibility == View.VISIBLE },
