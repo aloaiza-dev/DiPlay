@@ -51,6 +51,14 @@ object LyricsLayout {
             .coerceAtMost(windowWidthDp * RAIL_MAX_FRACTION)
     }
 
+    // Not measured on a car: below this width the rail's lines wrap after a few words. The height floor is the
+    // one where the rail shrinks to three lines and smaller type.
+    const val RAIL_MIN_WINDOW_WIDTH_DP = 960f
+
+    /** False when the window is too small for the rail: the host shows the pill instead and keeps the setting. */
+    fun railFits(windowWidthDp: Float, windowHeightDp: Float): Boolean =
+        windowWidthDp >= RAIL_MIN_WINDOW_WIDTH_DP && windowHeightDp >= NARROW_HEIGHT_DP
+
     fun railHeightDp(windowHeightDp: Float): Float = windowHeightDp * (1f - 2 * RAIL_EDGE_MARGIN_FRACTION)
 
     fun railEdgeMarginDp(windowHeightDp: Float): Float = windowHeightDp * RAIL_EDGE_MARGIN_FRACTION

@@ -41,6 +41,7 @@ class LyricsControllerTest {
     private var hideWhileDriving = false
     private var night = true
     private var sidePanelOpen = false
+    private var railFits = true
     private var offsetMillis = 0L
     private val saved = mutableListOf<Int>()
     private val placements = mutableListOf<LyricsPlacement>()
@@ -79,6 +80,7 @@ class LyricsControllerTest {
             saveOffsetMillis = { saved += it; offsetMillis = it.toLong() },
             savePlacement = { placements += it; placement = it },
             videoReady = { videoReady }, backdrop = backdrop, noLyricsLabel = { "No lyrics" }, failedLabel = { "Can't load" }, pausedLabel = { "Lyrics paused" }, switchHintCount = { hintsSeen }, saveSwitchHintCount = { hintCounts += it; hintsSeen = it },
+            railFits = { railFits },
         )
     }
 
@@ -566,6 +568,37 @@ class LyricsControllerTest {
         view.onHostTouch(up)
         down.recycle()
         up.recycle()
+    }
+
+    @Test
+    fun aSmallWindowShowsThePillAndKeepsTheRailSetting() {
+        placement = LyricsPlacement.SIDE_RAIL
+        railFits = false
+        controller.start()
+        publish(np("Song", elapsed = 2_000L))
+        runJobs()
+        assertEquals(View.VISIBLE, pill.visibility)
+        assertEquals(View.GONE, rail.visibility)
+        assertEquals(LyricsPlacement.SIDE_RAIL, placement)
+        railFits = true
+        controller.onVideoChanged()
+        advance(400L)
+        assertEquals(View.VISIBLE, rail.visibility)
+    }
+
+    @Test
+    fun aDoubleTapOnThePillSavesNothingWhenTheRailCannotShow() {
+        placement = LyricsPlacement.TOP_PILL
+        railFits = false
+        controller.start()
+        publish(np("Song", elapsed = 2_000L))
+        runJobs()
+        advance(400L)
+        tap(pill, 10_000L)
+        tap(pill, 10_150L)
+        shadowOf(looper).idle()
+        assertEquals(emptyList<LyricsPlacement>(), placements)
+        assertEquals(View.VISIBLE, pill.visibility)
     }
 
     @Test

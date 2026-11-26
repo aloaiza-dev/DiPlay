@@ -41,6 +41,8 @@ internal class LyricsController(
     /** How many tracks the pill has taught the double tap on; see [HINT_LIMIT]. */
     private val switchHintCount: () -> Int,
     private val saveSwitchHintCount: (Int) -> Unit,
+    /** False while the window is too small for the rail; see [LyricsLayout.railFits]. */
+    private val railFits: () -> Boolean = { true },
 ) {
     private var clock = LyricsClock(nowMillis)
     private var gate = DrivingGate(nowMillis)
@@ -102,7 +104,8 @@ internal class LyricsController(
         }
         // Either view switches to the other: the pill by a double tap, the rail by its pill icon.
         rail.setSwitchAction { switchTo(LyricsPlacement.TOP_PILL) }
-        pill.setSwitchAction { switchTo(LyricsPlacement.SIDE_RAIL) }
+        // Saving the rail where it cannot show would look like a double tap that did nothing.
+        pill.setSwitchAction { if (railFits()) switchTo(LyricsPlacement.SIDE_RAIL) }
         // The driver hides the lyrics of the song on screen, by the pill's swipe up or the rail's eye icon.
         rail.setHideAction(::hideThisSong)
         pill.setHideAction(::hideThisSong)
@@ -130,7 +133,7 @@ internal class LyricsController(
         handler.removeCallbacks(endNotice)
     }
 
-    /** The host calls this when [videoReady] may have changed. */
+    /** The host calls this when [videoReady] or [railFits] may have changed. */
     fun onVideoChanged() {
         render()
         scheduleTick()
@@ -308,7 +311,7 @@ internal class LyricsController(
 
     private fun renderViews() {
         if (!started) return
-        val mode = placement()
+        val mode = placement().let { if (it == LyricsPlacement.SIDE_RAIL && !railFits()) LyricsPlacement.TOP_PILL else it }
         val lines = lyrics
         // The timing offset moves the position the lines are looked up at: earlier lyrics for a positive one.
         val position = clock.positionMillis()?.let { (it + offsetMillis()).coerceAtLeast(0L) }
@@ -380,7 +383,7 @@ internal class LyricsController(
 
     // The first few tracks a driver sees on the pill carry a short hint for the double tap.
     private fun teachDoubleTap() {
-        if (hintedFor == generation || pill.visibility != View.VISIBLE) return
+        if (hintedFor == generation || pill.visibility != View.VISIBLE || !railFits()) return
         val seen = switchHintCount()
         if (seen >= HINT_LIMIT) return
         hintedFor = generation

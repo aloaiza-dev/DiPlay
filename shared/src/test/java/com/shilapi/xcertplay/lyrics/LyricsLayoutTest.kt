@@ -6,6 +6,14 @@ import org.junit.Test
 
 class LyricsLayoutTest {
     @Test
+    fun theRailFitsFrom960By360Dp() {
+        assertTrue("1024 x 600 keeps the rail", LyricsLayout.railFits(1024f, 600f))
+        assertTrue(LyricsLayout.railFits(960f, 360f))
+        assertEquals("800 x 480 is too narrow", false, LyricsLayout.railFits(800f, 480f))
+        assertEquals("a short split-screen window", false, LyricsLayout.railFits(1280f, 340f))
+    }
+
+    @Test
     fun railWidthClampsToMinimum() {
         assertEquals(204f, LyricsLayout.railWidthDp(600f), 0.01f)
     }
