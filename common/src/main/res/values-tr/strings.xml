@@ -1083,7 +1083,7 @@
     <string name="settings_lyrics_off">Kapalı</string>
     <string name="settings_lyrics_top_pill">Üst kapsül</string>
     <string name="settings_lyrics_side_rail">Yan panel</string>
-    <string name="settings_lyrics_description">Şarkı sözlerini CarPlay üzerinde senkronize gösterir. Bunları bulmak için DiPlay şarkının adını, sanatçısını, albümünü ve süresini LRCLIB şarkı sözü hizmetine gönderir; bu hizmet ana ünitenin IP adresini de görür. Ana ünitenin internete ihtiyacı vardır. Bu seçeneği açarsanız DiPlay, araç hareket ederken sözleri gizlemek için aracın hızını GPS konumundan da okur. CarPlay\'e döndüğünüzde uygulanır.</string>
+    <string name="settings_lyrics_description">Şarkı sözlerini CarPlay üzerinde senkronize gösterir. Bunları bulmak için DiPlay şarkının adını, sanatçısını, albümünü ve süresini LRCLIB şarkı sözü hizmetine gönderir; bu hizmet ana ünitenin IP adresini de görür. Ana ünitenin internete ihtiyacı vardır. Bu seçeneği açarsanız DiPlay, araç hareket ederken sözleri gizlemek için aracın hızını GPS konumundan da okur. CarPlay\'e döndüğünüzde uygulanır. Canlı radyoda şarkı sözü gösterilmez, çünkü zamanlaması şarkıyı takip etmez. Küçük bir CarPlay penceresinde yan panel, üst kapsül olarak gösterilir.</string>
     <string name="settings_lyrics_hide_while_driving">Sürüş sırasında sözleri gizle</string>
     <string name="settings_lyrics_hide_while_driving_description">Araç hareket ettiğinde sözleri gizler. Aracın hızını GPS konumundan alması gerekir. DiPlay hızı okuyamazsa sözler görünür kalır.</string>
     <string name="settings_lyrics_speed_unavailable">DiPlay hızı okuyamıyor. Ana ünitenin uygulama izinlerinde DiPlay\'e hassas konum izni verin.</string>

@@ -1091,7 +1091,7 @@
     <string name="settings_lyrics_off">끄기</string>
     <string name="settings_lyrics_top_pill">상단 캡슐</string>
     <string name="settings_lyrics_side_rail">사이드 패널</string>
-    <string name="settings_lyrics_description">CarPlay 위에 동기화된 가사를 표시합니다. 가사를 찾기 위해 DiPlay는 곡 제목, 아티스트, 앨범, 길이를 가사 서비스 LRCLIB에 보내며, 이 서비스는 헤드 유닛의 IP 주소도 보게 됩니다. 헤드 유닛은 인터넷에 연결되어 있어야 합니다. 이 옵션을 켜면 DiPlay는 차량이 움직이는 동안 가사를 숨기기 위해 GPS 위치에서 차량 속도도 읽습니다. CarPlay로 돌아가면 적용됩니다.</string>
+    <string name="settings_lyrics_description">CarPlay 위에 동기화된 가사를 표시합니다. 가사를 찾기 위해 DiPlay는 곡 제목, 아티스트, 앨범, 길이를 가사 서비스 LRCLIB에 보내며, 이 서비스는 헤드 유닛의 IP 주소도 보게 됩니다. 헤드 유닛은 인터넷에 연결되어 있어야 합니다. 이 옵션을 켜면 DiPlay는 차량이 움직이는 동안 가사를 숨기기 위해 GPS 위치에서 차량 속도도 읽습니다. CarPlay로 돌아가면 적용됩니다. 라이브 라디오는 타이밍이 곡과 맞지 않아 가사를 표시하지 않습니다. CarPlay 창이 작으면 사이드 패널이 상단 캡슐로 표시됩니다.</string>
     <string name="settings_lyrics_hide_while_driving">주행 중 가사 숨기기</string>
     <string name="settings_lyrics_hide_while_driving_description">차량이 움직이면 가사를 숨깁니다. GPS 위치에서 차량 속도를 읽어야 합니다. DiPlay가 속도를 읽을 수 없으면 가사가 계속 표시됩니다.</string>
     <string name="settings_lyrics_speed_unavailable">DiPlay가 속도를 읽을 수 없습니다. 헤드 유닛의 앱 권한에서 DiPlay의 정확한 위치 권한을 허용하세요.</string>

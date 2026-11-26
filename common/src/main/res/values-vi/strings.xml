@@ -1104,7 +1104,7 @@
     <string name="settings_lyrics_off">Tắt</string>
     <string name="settings_lyrics_top_pill">Thanh trên cùng</string>
     <string name="settings_lyrics_side_rail">Bảng bên</string>
-    <string name="settings_lyrics_description">Hiển thị lời bài hát đồng bộ trên CarPlay. Để tìm lời, DiPlay gửi tên bài hát, nghệ sĩ, album và thời lượng đến dịch vụ lời bài hát LRCLIB; dịch vụ này cũng thấy địa chỉ IP của hệ thống giải trí. Hệ thống giải trí cần có internet. Khi bạn bật tùy chọn đó, DiPlay cũng đọc tốc độ xe từ vị trí GPS để ẩn lời bài hát khi xe di chuyển. Áp dụng khi bạn quay lại CarPlay.</string>
+    <string name="settings_lyrics_description">Hiển thị lời bài hát đồng bộ trên CarPlay. Để tìm lời, DiPlay gửi tên bài hát, nghệ sĩ, album và thời lượng đến dịch vụ lời bài hát LRCLIB; dịch vụ này cũng thấy địa chỉ IP của hệ thống giải trí. Hệ thống giải trí cần có internet. Khi bạn bật tùy chọn đó, DiPlay cũng đọc tốc độ xe từ vị trí GPS để ẩn lời bài hát khi xe di chuyển. Áp dụng khi bạn quay lại CarPlay. Radio trực tiếp không hiển thị lời bài hát vì thời điểm của nó không khớp với bài hát. Trong cửa sổ CarPlay nhỏ, bảng bên hiển thị như thanh trên cùng.</string>
     <string name="settings_lyrics_hide_while_driving">Ẩn lời bài hát khi lái xe</string>
     <string name="settings_lyrics_hide_while_driving_description">Ẩn lời bài hát khi xe di chuyển. Cần tốc độ xe từ vị trí GPS. Nếu DiPlay không đọc được tốc độ, lời bài hát vẫn hiển thị.</string>
     <string name="settings_lyrics_speed_unavailable">DiPlay không đọc được tốc độ. Cho phép Vị trí chính xác cho DiPlay trong quyền ứng dụng của hệ thống giải trí.</string>
