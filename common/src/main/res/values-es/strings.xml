@@ -995,7 +995,7 @@
     <string name="settings_lyrics_off">Desactivado</string>
     <string name="settings_lyrics_top_pill">Cápsula superior</string>
     <string name="settings_lyrics_side_rail">Panel lateral</string>
-    <string name="settings_lyrics_description">Muestra la letra sincronizada sobre CarPlay. Para encontrarla, DiPlay envía el título, el artista, el álbum y la duración de la canción al servicio de letras LRCLIB, que también ve la dirección IP de la unidad principal. La unidad necesita internet. DiPlay también lee la velocidad del coche desde la ubicación GPS para ocultar la letra con el coche en movimiento, si activas esa opción. Se aplica al volver a CarPlay.</string>
+    <string name="settings_lyrics_description">Muestra la letra sincronizada sobre CarPlay. Para encontrarla, DiPlay envía el título, el artista, el álbum y la duración de la canción al servicio de letras LRCLIB, que también ve la dirección IP de la unidad principal. La unidad necesita internet. DiPlay también lee la velocidad del coche desde la ubicación GPS para ocultar la letra con el coche en movimiento, si activas esa opción. Se aplica al volver a CarPlay. La radio en directo no muestra letra, porque su tiempo no sigue la canción. En una ventana de CarPlay pequeña, el panel lateral se muestra como la cápsula superior.</string>
     <string name="settings_lyrics_hide_while_driving">Ocultar letras al conducir</string>
     <string name="settings_lyrics_hide_while_driving_description">Oculta la letra cuando el coche se mueve. Necesita la velocidad obtenida por ubicación GPS. Si DiPlay no puede leer la velocidad, la letra sigue visible.</string>
     <string name="settings_lyrics_speed_unavailable">DiPlay no puede leer la velocidad. Permite la ubicación precisa para DiPlay en los permisos de aplicaciones de la unidad principal.</string>
@@ -1014,6 +1014,8 @@
     <string name="lyrics_control_hide">Ocultar la letra de esta canción</string>
     <string name="lyrics_hint_double_tap">Toca dos veces para la vista lateral</string>
     <string name="lyrics_notice_none">♪ Sin letra</string>
+    <string name="lyrics_control_pause">Pausar la letra</string>
+    <string name="lyrics_paused">Letra en pausa · toca para reanudar</string>
     <string name="lyrics_notice_failed">♪ No se pudo cargar la letra</string>
     <string name="settings_lyrics_blur">Cristal difuminado</string>
     <string name="settings_lyrics_blur_description">Difumina la imagen de CarPlay detrás de la letra para que el cristal tome sus colores. Usa algo de procesador y se desactiva solo si la unidad principal es lenta.</string>

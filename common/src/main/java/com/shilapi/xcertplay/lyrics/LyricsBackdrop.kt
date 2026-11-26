@@ -3,6 +3,11 @@ package com.shilapi.xcertplay.lyrics
 import android.graphics.Bitmap
 import android.graphics.Rect
 import android.os.Handler
+import android.os.Looper
+import java.util.concurrent.Executor
+import java.util.concurrent.ExecutorService
+import java.util.concurrent.RejectedExecutionException
+import java.util.concurrent.Executors
 
 /** Copies the picture, scaled into [into], and says whether it could. Called on the main thread. */
 internal fun interface FrameSource {
@@ -35,6 +40,10 @@ internal interface LyricsBackdropControl {
  *  - a picture that has not changed is copied less and less often;
  *  - a slow copy slows the rate down, and copies that stay far too slow turn the blur off for the session,
  *    so the targets fall back to plain glass instead of making the video stutter.
+ *
+ * The picture is copied on the main thread, which a TextureView needs. The blur and the shading run on [worker],
+ * and the result is delivered on the main thread again. One sample is in flight at a time: a tick that finds the
+ * last one unfinished skips.
  */
 internal class LyricsBackdropSampler(
     private val source: FrameSource,
@@ -44,19 +53,26 @@ internal class LyricsBackdropSampler(
     private val nowNanos: () -> Long = System::nanoTime,
     /** Asked on every [wake], so the setting takes effect at once. */
     private val enabled: () -> Boolean = { true },
+    private val worker: Executor = Executors.newSingleThreadExecutor { task -> Thread(task, "diplay-lyrics-blur").apply { isDaemon = true } },
 ) : LyricsBackdropControl {
     private val targets = mutableListOf<BackdropTarget>()
     private val outputs = HashMap<BackdropTarget, Bitmap>()
+    // A region's pixels: filled on the main thread, blurred in place on the worker, read back on the main thread.
+    // Only one sample is in flight, so the two never touch a buffer together.
+    private val buffers = HashMap<BackdropTarget, IntArray>()
     private val scrims = arrayOfNulls<LyricsScrim>(4)
     private var night = true
     private val lastBounds = HashMap<BackdropTarget, Rect?>()
     private var captureFailures = 0
     private var frame: Bitmap? = null
     private var pixels = IntArray(0)
-    private var work = IntArray(0)
-    private var scratch = IntArray(0)
+    private var scratch = IntArray(0) // worker thread only
     private val bounds = Rect()
     private var active = false
+    private var busy = false
+    private var released = false
+    // Bumped when the sampler stops: a sample that finishes after that is dropped.
+    private var epoch = 0
     private var baseMillis = BASE_INTERVAL_MILLIS
     private var staticRuns = 0
     private var slowRuns = 0
@@ -66,16 +82,24 @@ internal class LyricsBackdropSampler(
         private set
 
     private val tick: Runnable = Runnable {
-        if (!active || disabled) return@Runnable
-        sample()
-        if (active && !disabled) handler.postDelayed(tick, intervalMillis())
+        if (!active || disabled || busy || released) return@Runnable
+        if (!sample()) scheduleNext()
     }
+
+    private fun scheduleNext() {
+        if (!active || disabled) return
+        handler.removeCallbacks(tick)
+        handler.postDelayed(tick, intervalMillis())
+    }
+
+    private class Region(val target: BackdropTarget, val bounds: Rect, val scrim: LyricsScrim, val w: Int, val h: Int, val pixels: IntArray)
 
     fun addTarget(target: BackdropTarget) {
         targets += target
     }
 
     override fun setNight(night: Boolean) {
+        if (this.night != night) epoch++ // a sample in flight was shaded for the old state: drop it
         this.night = night
     }
 
@@ -89,7 +113,7 @@ internal class LyricsBackdropSampler(
     }
 
     override fun wake() {
-        if (disabled) return
+        if (disabled || released) return
         if (!enabled()) {
             if (active || outputs.isNotEmpty()) stopAndClear()
             return
@@ -124,25 +148,35 @@ internal class LyricsBackdropSampler(
         return changed
     }
 
-    private fun stopAndClear() {
+    private fun cancel() {
         active = false
+        epoch++
         handler.removeCallbacks(tick)
+    }
+
+    private fun stopAndClear() {
+        cancel()
         val shown = outputs.keys.toList()
         outputs.clear()
         shown.forEach { it.onBackdrop(null) }
     }
 
-    override fun sleep() {
-        active = false
-        handler.removeCallbacks(tick)
+    override fun sleep() = cancel()
+
+    /** Stops the worker thread. The sampler is not used afterwards. */
+    fun release() {
+        released = true
+        cancel()
+        (worker as? ExecutorService)?.shutdown()
     }
 
     private fun intervalMillis() = (baseMillis * (1 + staticRuns)).coerceAtMost(MAX_INTERVAL_MILLIS)
 
-    private fun sample() {
+    // True when a sample went to the worker: it schedules the next tick when it is delivered.
+    private fun sample(): Boolean {
         val width = sourceWidth()
         val height = sourceHeight()
-        if (width <= 0 || height <= 0) return
+        if (width <= 0 || height <= 0) return false
         val started = nowNanos()
         val k = ((width + MAX_FRAME_WIDTH - 1) / MAX_FRAME_WIDTH).coerceAtLeast(1)
         val fw = (width / k).coerceAtLeast(1)
@@ -157,22 +191,88 @@ internal class LyricsBackdropSampler(
             // The picture cannot be copied (no surface yet, or a zero size): plain glass, and back off.
             if (++captureFailures == CAPTURE_FAILURES_LIMIT) clearOutputs()
             baseMillis = (baseMillis * 2).coerceAtMost(MAX_INTERVAL_MILLIS)
-            return
+            return false
         }
         captureFailures = 0
         copy.getPixels(pixels, 0, fw, 0, 0, fw, fh)
         val signature = signatureOf(pixels)
         val changed = signature != lastSignature
         lastSignature = signature
+        val regions = ArrayList<Region>(targets.size)
         for (target in targets) {
             if (target.backdropBounds(bounds)) {
                 lastBounds[target] = Rect(bounds)
-                render(target, scrimFor(target), k, fw, fh)
+                regions += regionOf(target, scrimFor(target), k, fw, fh)
             } else {
                 lastBounds[target] = null
             }
         }
-        adapt(nowNanos() - started, changed)
+        if (regions.isEmpty()) {
+            adapt(nowNanos() - started, changed)
+            return false
+        }
+        val mainNanos = nowNanos() - started
+        val sampleEpoch = epoch
+        busy = true
+        try {
+            worker.execute {
+                var cost = mainNanos
+                var failed = false
+                try {
+                    val workStarted = nowNanos()
+                    regions.forEach(::blurAndShade)
+                    cost += nowNanos() - workStarted
+                } catch (_: Throwable) {
+                    failed = true // an Error such as OutOfMemoryError too: a lost sample must not keep `busy` set for good
+                }
+                val deliver = Runnable { deliver(regions, sampleEpoch, cost, changed, failed) }
+                if (Looper.myLooper() == handler.looper) deliver.run() else handler.post(deliver)
+            }
+        } catch (_: RejectedExecutionException) {
+            busy = false
+            adapt(DISABLE_NANOS + 1, changed = true) // a worker that refuses every sample ends in disable()
+            return false
+        }
+        return true
+    }
+
+    private fun deliver(regions: List<Region>, sampleEpoch: Int, costNanos: Long, changed: Boolean, failed: Boolean) {
+        busy = false
+        if (failed) {
+            adapt(DISABLE_NANOS + 1, changed = true) // counts as a slow run, so a worker that always fails is switched off
+            scheduleNext()
+            return
+        }
+        if (sampleEpoch != epoch || !active || disabled) {
+            // A dropped sample still cost time, and the picture must be sampled again soon.
+            adapt(costNanos, changed = true)
+            scheduleNext()
+            return
+        }
+        // The view may throw in onBackdrop: the tick chain must still go on.
+        try {
+            val started = nowNanos()
+            val now = Rect()
+            var dropped = false
+            for (region in regions) {
+                // The view moved or resized while the sample was away (the pill animates its width). The stale
+                // bitmap is not delivered, and the last one stays: plain glass would flash on every resize.
+                if (!region.target.backdropBounds(now) || now != region.bounds) {
+                    dropped = true
+                    continue
+                }
+                var out = outputs[region.target]
+                if (out == null || out.width != region.w || out.height != region.h) {
+                    out = Bitmap.createBitmap(region.w, region.h, Bitmap.Config.ARGB_8888)
+                    outputs[region.target] = out
+                }
+                out.setPixels(region.pixels, 0, region.w, 0, 0, region.w, region.h)
+                region.target.onBackdrop(out)
+            }
+            adapt(costNanos + (nowNanos() - started), changed || dropped)
+        } finally {
+            scheduleNext()
+        }
     }
 
     // A few evenly spread pixels are enough to tell a still picture from a moving one.
@@ -186,30 +286,28 @@ internal class LyricsBackdropSampler(
         return sum
     }
 
-    private fun render(target: BackdropTarget, shade: LyricsScrim, k: Int, fw: Int, fh: Int) {
+    private fun regionOf(target: BackdropTarget, shade: LyricsScrim, k: Int, fw: Int, fh: Int): Region {
         val x0 = (bounds.left / k).coerceIn(0, fw - 1)
         val y0 = (bounds.top / k).coerceIn(0, fh - 1)
         val x1 = ((bounds.right + k - 1) / k).coerceIn(x0 + 1, fw)
         val y1 = ((bounds.bottom + k - 1) / k).coerceIn(y0 + 1, fh)
         val w = x1 - x0
         val h = y1 - y0
-        if (work.size < w * h) {
-            work = IntArray(w * h)
-            scratch = IntArray(w * h)
-        }
-        for (row in 0 until h) System.arraycopy(pixels, (y0 + row) * fw + x0, work, row * w, w)
+        val buffer = buffers[target]?.takeIf { it.size >= w * h } ?: IntArray(w * h).also { buffers[target] = it }
+        for (row in 0 until h) System.arraycopy(pixels, (y0 + row) * fw + x0, buffer, row * w, w)
+        return Region(target, Rect(bounds), shade, w, h, buffer)
+    }
+
+    private fun blurAndShade(region: Region) {
+        val w = region.w
+        val h = region.h
+        val work = region.pixels
+        if (scratch.size < w * h) scratch = IntArray(w * h)
         repeat(BLUR_PASSES) {
             blurAxis(work, scratch, w, h, horizontal = true)
             blurAxis(scratch, work, w, h, horizontal = false)
         }
-        for (i in 0 until w * h) work[i] = shade.shade(work[i])
-        var out = outputs[target]
-        if (out == null || out.width != w || out.height != h) {
-            out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
-            outputs[target] = out
-        }
-        out.setPixels(work, 0, w, 0, 0, w, h)
-        target.onBackdrop(out)
+        for (i in 0 until w * h) work[i] = region.scrim.shade(work[i])
     }
 
     // A running-sum box blur along one axis, with the edge pixel repeated beyond the region.
@@ -263,13 +361,11 @@ internal class LyricsBackdropSampler(
 
     private fun disable() {
         disabled = true
-        active = false
-        handler.removeCallbacks(tick)
+        cancel()
         outputs.clear()
+        buffers.clear()
         frame = null
         pixels = IntArray(0)
-        work = IntArray(0)
-        scratch = IntArray(0)
         targets.forEach { it.onBackdrop(null) }
     }
 

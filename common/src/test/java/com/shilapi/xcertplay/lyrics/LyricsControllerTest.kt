@@ -41,6 +41,7 @@ class LyricsControllerTest {
     private var hideWhileDriving = false
     private var night = true
     private var sidePanelOpen = false
+    private var railFits = true
     private var offsetMillis = 0L
     private val saved = mutableListOf<Int>()
     private val placements = mutableListOf<LyricsPlacement>()
@@ -78,7 +79,8 @@ class LyricsControllerTest {
             sidePanelOpen = { sidePanelOpen }, nowMillis = ::now, offsetMillis = { offsetMillis },
             saveOffsetMillis = { saved += it; offsetMillis = it.toLong() },
             savePlacement = { placements += it; placement = it },
-            videoReady = { videoReady }, backdrop = backdrop, noLyricsLabel = { "No lyrics" }, failedLabel = { "Can't load" }, switchHintCount = { hintsSeen }, saveSwitchHintCount = { hintCounts += it; hintsSeen = it },
+            videoReady = { videoReady }, backdrop = backdrop, noLyricsLabel = { "No lyrics" }, failedLabel = { "Can't load" }, pausedLabel = { "Lyrics paused" }, switchHintCount = { hintsSeen }, saveSwitchHintCount = { hintCounts += it; hintsSeen = it },
+            railFits = { railFits },
         )
     }
 
@@ -120,6 +122,26 @@ class LyricsControllerTest {
         assertEquals(View.VISIBLE, pill.visibility)
         assertEquals(listOf("one", "two"), pillText())
         assertEquals(View.GONE, rail.visibility)
+    }
+
+    @Test
+    fun aLiveStreamGetsNoLyricsAndNoNotice() {
+        controller.start()
+        publish(np("Song", elapsed = 2_000L).copy(durationMillis = 0L))
+        runJobs()
+        assertEquals("no lookup", 0, calls)
+        assertEquals(View.GONE, pill.visibility)
+        assertEquals(View.GONE, rail.visibility)
+    }
+
+    @Test
+    fun aSongAfterALiveStreamGetsItsLyrics() {
+        controller.start()
+        publish(np("Radio song", elapsed = 2_000L).copy(durationMillis = 0L))
+        publish(np("Song", elapsed = 2_000L))
+        runJobs()
+        assertEquals(1, calls)
+        assertEquals(listOf("one", "two"), pillText())
     }
 
     @Test
@@ -549,6 +571,37 @@ class LyricsControllerTest {
     }
 
     @Test
+    fun aSmallWindowShowsThePillAndKeepsTheRailSetting() {
+        placement = LyricsPlacement.SIDE_RAIL
+        railFits = false
+        controller.start()
+        publish(np("Song", elapsed = 2_000L))
+        runJobs()
+        assertEquals(View.VISIBLE, pill.visibility)
+        assertEquals(View.GONE, rail.visibility)
+        assertEquals(LyricsPlacement.SIDE_RAIL, placement)
+        railFits = true
+        controller.onVideoChanged()
+        advance(400L)
+        assertEquals(View.VISIBLE, rail.visibility)
+    }
+
+    @Test
+    fun aDoubleTapOnThePillSavesNothingWhenTheRailCannotShow() {
+        placement = LyricsPlacement.TOP_PILL
+        railFits = false
+        controller.start()
+        publish(np("Song", elapsed = 2_000L))
+        runJobs()
+        advance(400L)
+        tap(pill, 10_000L)
+        tap(pill, 10_150L)
+        shadowOf(looper).idle()
+        assertEquals(emptyList<LyricsPlacement>(), placements)
+        assertEquals(View.VISIBLE, pill.visibility)
+    }
+
+    @Test
     fun aDoubleTapOnThePillSavesTheRailAndShowsIt() {
         placement = LyricsPlacement.TOP_PILL
         controller.start()
@@ -725,6 +778,70 @@ class LyricsControllerTest {
         move.recycle()
         advance(600L)
         assertEquals(View.GONE, pill.visibility)
+    }
+
+    private fun touch(action: Int, at: Long, y: Float = 5f) =
+        android.view.MotionEvent.obtain(0L, at, action, 5f, y, 0).also { pill.onHostTouch(it); it.recycle() }
+
+    private fun chipText() = pillText().single()
+
+    @Test
+    fun theRailsPauseButtonSwapsTheLyricsForAChipThatAsksForNothing() {
+        placement = LyricsPlacement.SIDE_RAIL
+        controller.start()
+        publish(np("Song", elapsed = 2_000L))
+        runJobs()
+        advance(400L)
+        assertEquals(View.VISIBLE, rail.visibility)
+        rail.pauseButton.performClick()
+        advance(600L)
+        assertEquals(View.GONE, rail.visibility)
+        assertEquals(View.VISIBLE, pill.visibility)
+        assertEquals("Lyrics paused", chipText())
+        val before = calls
+        publish(np("Other", elapsed = 0L, artist = "Someone"))
+        runJobs()
+        assertEquals("a paused controller looks nothing up", before, calls)
+        assertEquals("Lyrics paused", chipText())
+    }
+
+    @Test
+    fun aLongPressOnThePillPausesAndATapOnTheChipResumes() {
+        placement = LyricsPlacement.TOP_PILL
+        controller.start()
+        publish(np("Song", elapsed = 2_000L))
+        runJobs()
+        advance(400L)
+        touch(android.view.MotionEvent.ACTION_DOWN, 0L)
+        advance(android.view.ViewConfiguration.getLongPressTimeout() + 100L)
+        touch(android.view.MotionEvent.ACTION_UP, 800L)
+        advance(600L)
+        assertEquals("Lyrics paused", chipText())
+        val before = calls
+        publish(np("Other", elapsed = 0L, artist = "Someone"))
+        runJobs()
+        assertEquals(before, calls)
+        touch(android.view.MotionEvent.ACTION_DOWN, 2_000L)
+        touch(android.view.MotionEvent.ACTION_UP, 2_050L)
+        runJobs()
+        advance(600L)
+        assertEquals("the track that changed while paused is looked up on resume", before + 1, calls)
+        assertEquals("one", pillText().first())
+    }
+
+    @Test
+    fun aSessionThatEndsClearsThePause() {
+        placement = LyricsPlacement.SIDE_RAIL
+        controller.start()
+        publish(np("Song", elapsed = 2_000L))
+        runJobs()
+        advance(400L)
+        rail.pauseButton.performClick()
+        controller.start()
+        publish(np("Song", elapsed = 2_000L))
+        runJobs()
+        advance(400L)
+        assertEquals(View.VISIBLE, rail.visibility)
     }
 
     @Test

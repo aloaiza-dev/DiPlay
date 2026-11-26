@@ -51,7 +51,7 @@ class LyricsBackdropSamplerTest {
     private var capturesOk = true
 
     private fun sampler(target: BackdropTarget, width: Int = 2400, height: Int = 1200) =
-        LyricsBackdropSampler(source, { width }, { height }, Handler(looper), { clockNanos }, { enabled }).also {
+        LyricsBackdropSampler(source, { width }, { height }, Handler(looper), { clockNanos }, { enabled }, { it.run() }).also {
             it.addTarget(target)
             it.setNight(true)
         }

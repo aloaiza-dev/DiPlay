@@ -1097,7 +1097,7 @@
     <string name="settings_lyrics_off">オフ</string>
     <string name="settings_lyrics_top_pill">上部バー</string>
     <string name="settings_lyrics_side_rail">サイドパネル</string>
-    <string name="settings_lyrics_description">CarPlay の上に同期歌詞を表示します。歌詞を探すため、DiPlay は曲名・アーティスト・アルバム・長さを歌詞サービス LRCLIB に送信します。サービスはヘッドユニットの IP アドレスも受け取ります。ヘッドユニットにはインターネット接続が必要です。また、設定を有効にした場合に走行中は歌詞を非表示にするため、DiPlay は GPS の位置情報から車速を読み取ります。CarPlay に戻ると反映されます。</string>
+    <string name="settings_lyrics_description">CarPlay の上に同期歌詞を表示します。歌詞を探すため、DiPlay は曲名・アーティスト・アルバム・長さを歌詞サービス LRCLIB に送信します。サービスはヘッドユニットの IP アドレスも受け取ります。ヘッドユニットにはインターネット接続が必要です。また、設定を有効にした場合に走行中は歌詞を非表示にするため、DiPlay は GPS の位置情報から車速を読み取ります。CarPlay に戻ると反映されます。ライブラジオでは、タイミングが曲と一致しないため歌詞を表示しません。CarPlay のウィンドウが小さい場合、サイドパネルは上部バーとして表示されます。</string>
     <string name="settings_lyrics_hide_while_driving">走行中は歌詞を非表示</string>
     <string name="settings_lyrics_hide_while_driving_description">車が動いている間は歌詞を隠します。GPSの位置情報から速度を取得します。DiPlayが速度を読み取れない場合、歌詞は表示されたままです。</string>
     <string name="settings_lyrics_speed_unavailable">DiPlayが速度を読み取れません。車載機のアプリ権限でDiPlayに正確な位置情報を許可してください。</string>
@@ -1116,6 +1116,8 @@
     <string name="lyrics_control_hide">この曲の歌詞を非表示</string>
     <string name="lyrics_hint_double_tap">ダブルタップでサイド表示</string>
     <string name="lyrics_notice_none">♪ 歌詞なし</string>
+    <string name="lyrics_control_pause">歌詞を一時停止</string>
+    <string name="lyrics_paused">歌詞を停止中 · タップで再開</string>
     <string name="lyrics_notice_failed">♪ 歌詞を読み込めません</string>
     <string name="settings_lyrics_blur">ぼかしガラス</string>
     <string name="settings_lyrics_blur_description">歌詞の背後の CarPlay 映像をぼかし、ガラスに色をなじませます。処理能力を少し使い、ヘッドユニットが遅い場合は自動でオフになります。</string>

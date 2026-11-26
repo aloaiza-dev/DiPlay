@@ -1055,7 +1055,7 @@
     <string name="settings_lyrics_off">关闭</string>
     <string name="settings_lyrics_top_pill">顶部胶囊</string>
     <string name="settings_lyrics_side_rail">侧边栏</string>
-    <string name="settings_lyrics_description">在 CarPlay 上显示同步歌词。为查找歌词，DiPlay 会把歌曲标题、艺术家、专辑和时长发送给歌词服务 LRCLIB，该服务也会看到车机的 IP 地址。车机需要联网。DiPlay 还会通过 GPS 定位读取车速，以便在你开启该选项后，于车辆行驶时隐藏歌词。返回 CarPlay 后生效。</string>
+    <string name="settings_lyrics_description">在 CarPlay 上显示同步歌词。为查找歌词，DiPlay 会把歌曲标题、艺术家、专辑和时长发送给歌词服务 LRCLIB，该服务也会看到车机的 IP 地址。车机需要联网。DiPlay 还会通过 GPS 定位读取车速，以便在你开启该选项后，于车辆行驶时隐藏歌词。返回 CarPlay 后生效。直播电台不显示歌词，因为其时间与歌曲不同步。CarPlay 窗口较小时，侧边栏会以顶部胶囊显示。</string>
     <string name="settings_lyrics_hide_while_driving">行驶时隐藏歌词</string>
     <string name="settings_lyrics_hide_while_driving_description">车辆行驶时隐藏歌词。需要通过 GPS 定位获取车速。如果 DiPlay 无法读取车速，歌词将保持显示。</string>
     <string name="settings_lyrics_speed_unavailable">DiPlay 无法读取车速。请在车机的应用权限中允许 DiPlay 使用精确位置。</string>
@@ -1074,6 +1074,8 @@
     <string name="lyrics_control_hide">隐藏这首歌的歌词</string>
     <string name="lyrics_hint_double_tap">双击切换到侧边栏</string>
     <string name="lyrics_notice_none">♪ 暂无歌词</string>
+    <string name="lyrics_control_pause">暂停歌词</string>
+    <string name="lyrics_paused">歌词已暂停 · 点按继续</string>
     <string name="lyrics_notice_failed">♪ 无法加载歌词</string>
     <string name="settings_lyrics_blur">模糊玻璃</string>
     <string name="settings_lyrics_blur_description">将歌词后方的 CarPlay 画面模糊，让玻璃呈现其色彩。会占用少量处理器资源，车机过慢时会自动关闭。</string>

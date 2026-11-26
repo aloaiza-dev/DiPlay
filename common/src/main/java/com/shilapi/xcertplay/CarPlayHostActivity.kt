@@ -424,6 +424,8 @@ open class CarPlayHostActivity : ComponentActivity() {
     private var lyricsController: LyricsController? = null
     private var lyricsRail: LyricsRailView? = null
     private var lyricsPill: LyricsPillView? = null
+    private var lyricsRailFits = true
+    private var lyricsBackdrop: LyricsBackdropSampler? = null
     private var lyricsSwipeActive = false
     // The lyrics wait for CarPlay's first frame so they never sit over a blank screen, but never for good.
     private val lyricsGate = LyricsVideoGate(SystemClock::elapsedRealtime)
@@ -1332,15 +1334,23 @@ open class CarPlayHostActivity : ComponentActivity() {
             it.addTarget(pill)
             it.addTarget(rail)
         }
+        lyricsBackdrop = backdrop
         root.addView(pill, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply {
             topMargin = dp(LyricsLayout.PILL_TOP_MARGIN_DP)
         })
         root.addView(rail, FrameLayout.LayoutParams(rail.preferredWidthPx(), rail.preferredHeightPx(), lyricsRailGravity()))
         root.addOnLayoutChangeListener { _, left, top, right, bottom, _, _, _, _ ->
             val density = resources.displayMetrics.density
-            pill.setWindowSizeDp((right - left) / density, (bottom - top) / density)
-            rail.setWindowSizeDp((right - left) / density, (bottom - top) / density)
+            val widthDp = (right - left) / density
+            val heightDp = (bottom - top) / density
+            pill.setWindowSizeDp(widthDp, heightDp)
+            rail.setWindowSizeDp(widthDp, heightDp)
             fitLyricsRail(rail)
+            val fits = LyricsLayout.railFits(widthDp, heightDp)
+            if (fits != lyricsRailFits) {
+                lyricsRailFits = fits
+                lyricsController?.onVideoChanged()
+            }
         }
         lyricsRail = rail
         lyricsPill = pill
@@ -1358,6 +1368,7 @@ open class CarPlayHostActivity : ComponentActivity() {
             night = { darkMode },
             noLyricsLabel = { getString(R.string.lyrics_notice_none) },
             failedLabel = { getString(R.string.lyrics_notice_failed) },
+            pausedLabel = { getString(R.string.lyrics_paused) },
             backdrop = backdrop,
             videoReady = ::lyricsVideoReady,
             sidePanelOpen = { sidePanel?.visibility == View.VISIBLE },
@@ -1367,6 +1378,7 @@ open class CarPlayHostActivity : ComponentActivity() {
             savePlacement = { AirPlayPersistence.saveLyricsPlacement(this, it) },
             switchHintCount = { AirPlayPersistence.loadLyricsSwitchHints(this) },
             saveSwitchHintCount = { AirPlayPersistence.saveLyricsSwitchHints(this, it) },
+            railFits = { lyricsRailFits },
         )
     }
 
@@ -2196,6 +2208,7 @@ open class CarPlayHostActivity : ComponentActivity() {
         }
         CarPlayScreen.destroyed(this)
         lyricsController?.stop()
+        lyricsBackdrop?.release()
         lyricsExecutor?.shutdown()
         if (XpengMapWindow.available(this)) {
             getSharedPreferences(AirPlayPersistence.PREFS, MODE_PRIVATE).unregisterOnSharedPreferenceChangeListener(clusterSwitchListener)
