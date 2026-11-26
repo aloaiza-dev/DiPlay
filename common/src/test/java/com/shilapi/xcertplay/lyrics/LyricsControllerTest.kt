@@ -123,13 +123,23 @@ class LyricsControllerTest {
     }
 
     @Test
-    fun aZeroDurationIsLookedUpAsUnknown() {
-        val durations = mutableListOf<Long?>()
-        lrc = { durations += it.durationMillis; "[00:01.00]one\n[00:05.00]two" }
+    fun aLiveStreamGetsNoLyricsAndNoNotice() {
         controller.start()
         publish(np("Song", elapsed = 2_000L).copy(durationMillis = 0L))
         runJobs()
-        assertEquals(listOf<Long?>(null), durations)
+        assertEquals("no lookup", 0, calls)
+        assertEquals(View.GONE, pill.visibility)
+        assertEquals(View.GONE, rail.visibility)
+    }
+
+    @Test
+    fun aSongAfterALiveStreamGetsItsLyrics() {
+        controller.start()
+        publish(np("Radio song", elapsed = 2_000L).copy(durationMillis = 0L))
+        publish(np("Song", elapsed = 2_000L))
+        runJobs()
+        assertEquals(1, calls)
+        assertEquals(listOf("one", "two"), pillText())
     }
 
     @Test

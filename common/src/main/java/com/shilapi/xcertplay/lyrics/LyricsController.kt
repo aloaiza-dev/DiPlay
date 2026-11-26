@@ -234,8 +234,10 @@ internal class LyricsController(
     private fun trackOf(update: CarPlayNowPlaying): TrackQuery? {
         val title = update.title?.trim()?.takeIf { it.isNotEmpty() } ?: return null
         val artist = update.artist?.trim()?.takeIf { it.isNotEmpty() } ?: return null
-        // Radio and other streams report 0. Read as a length it rejects every search hit, so treat it as unknown.
-        return TrackQuery(title, artist, update.album, update.durationMillis?.takeIf { it > 0 })
+        // A live stream (radio) reports 0. Its position does not follow the song: the iPhone resets it before and
+        // after the song starts, and sends the title late. Synced lines would be wrong, so it gets no lyrics.
+        if (update.durationMillis == 0L) return null
+        return TrackQuery(title, artist, update.album, update.durationMillis)
     }
 
     private fun lookUp(query: TrackQuery) {
