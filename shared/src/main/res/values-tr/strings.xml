@@ -2,4 +2,8 @@
 <resources>
     <string name="carapp_hw_status_title">xcertplay donanım durumu</string>
     <string name="carapp_hw_not_configured">Donanım aktarımı yapılandırılmamış. Kart I2C bağlantısı için bir /dev/i2c-N yolu ve OS/SELinux izni gerekir; CH341 için atanmış VID/PID yapılandırması gerekir.</string>
+    <string name="xpeng_cluster_roundabout">Döner kavşak</string>
+    <string name="xpeng_cluster_roundabout_exit">Döner kavşak, %1$d. çıkış</string>
+    <string name="xpeng_cluster_arrive">Varış</string>
+    <string name="xpeng_cluster_left">Sol</string>
 </resources>

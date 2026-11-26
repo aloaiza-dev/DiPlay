@@ -75,8 +75,9 @@ internal class Iap2RxLog(private val first: Int = 5, private val every: Int = 10
                 // Info, not verbose: the XPeng head unit drops V and D lines.
                 if (on) android.util.Log.i(TRACE_TAG, structure(messageId, payload()))
             } catch (failure: Throwable) {
+                // The report itself can throw: android.util.Log is a stub that throws on a plain JVM.
                 if (!failureReported.getAndSet(true)) {
-                    android.util.Log.w(TRACE_TAG, "trace failed ${failure.javaClass.simpleName}")
+                    runCatching { android.util.Log.w(TRACE_TAG, "trace failed ${failure.javaClass.simpleName}") }
                 }
             }
         }
