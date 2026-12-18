@@ -564,6 +564,11 @@ class CarPlayController(
             if (activeSession === session) videoListener?.onVideoUiRequested()
         }
 
+        override fun onNavigationActive(session: AirPlaySession, active: Boolean) {
+            debugLog("AirPlay turn-by-turn navigation active=$active")
+            uiListener?.onNavigationActive(session, active)
+        }
+
         override fun onCommand(session: AirPlaySession, type: String, params: Map<String, Any?>) {
             debugLog(
                 "AirPlay command type=$type params=${params.keys.sorted().joinToString(",")}",

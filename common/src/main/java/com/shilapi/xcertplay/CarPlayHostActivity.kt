@@ -504,6 +504,8 @@ open class CarPlayHostActivity : ComponentActivity() {
     private var currentSurfaceTexture: SurfaceTexture? = null
     private var clusterPresentation: ClusterMapPresentation? = null
     private var xpengMapWindow: XpengMapWindow? = null
+    // Mirrors AirPlaySession.navigationActive of the active session.
+    private var carplayNavigationActive = false
     private var clusterSurface: Surface? = null
     private var clusterMonitor: DiLink51ClusterMonitor? = null
     private var detectedCluster = ClusterActivityState.Snapshot(null, false)
@@ -1571,7 +1573,11 @@ open class CarPlayHostActivity : ComponentActivity() {
                     appendLog("XPeng map: window unavailable ${error.javaClass.simpleName}")
                 }
             }
-            xpengMapWindow?.setStreamActive(SCREEN_TYPE_ALT in activeScreenStreamTypes)
+            // Hidden outside turn-by-turn, not closed: closing releases the decoder (see onClusterSurface).
+            xpengMapWindow?.setStreamActive(carplayNavigationActive && SCREEN_TYPE_ALT in activeScreenStreamTypes)
+            // A replacement CarPlay session installs a new decoder, and the TextureView keeps the
+            // same Surface without firing its callback again, so offer the retained Surface here.
+            if (!playerMode()) clusterSurface?.let { sink?.setSurface(SCREEN_TYPE_ALT, it) }
             updateClusterMapShown()
             return
         }
@@ -5670,12 +5676,23 @@ open class CarPlayHostActivity : ComponentActivity() {
                 }
             }
 
+            override fun onNavigationActive(session: AirPlaySession, active: Boolean) {
+                runOnUiThread {
+                    if (controllerGeneration != restartGeneration || shuttingDown.get() ||
+                        activeAirPlaySession !== session) return@runOnUiThread
+                    if (carplayNavigationActive == active) return@runOnUiThread
+                    carplayNavigationActive = active
+                    if (XpengMapWindow.active(this@CarPlayHostActivity)) ensureClusterPresentation()
+                }
+            }
+
             override fun onSessionActive(session: AirPlaySession) {
                 runOnUiThread {
                     if (controllerGeneration != restartGeneration) {
                         return@runOnUiThread
                     }
                     activeAirPlaySession = session
+                    carplayNavigationActive = session.navigationActive
                     if (!session.hasRenderedMainFrame) clusterSurface?.let { sink?.clearSurface(SCREEN_TYPE_ALT, it) }
                     lyricsGate.sessionStarted(session)
                     val pending = pendingIphoneCornerMask
@@ -5730,6 +5747,7 @@ open class CarPlayHostActivity : ComponentActivity() {
                     if (controllerGeneration != restartGeneration || startupRetryStopped) return@runOnUiThread
                     startupRetryBudget.disconnected()
                     activeAirPlaySession = null
+                    carplayNavigationActive = false
                     clusterSurface?.let { sink?.clearSurface(SCREEN_TYPE_ALT, it) }
                     lyricsGate.sessionEnded()
                     lyricsGateTimeoutLogged = false
@@ -7140,7 +7158,7 @@ open class CarPlayHostActivity : ComponentActivity() {
                 Log.i(ClusterMapPresentation.TAG, "cluster stream active=$active")
                 appendLog("Cluster map: stream active=$active")
                 clusterPresentation?.setStreamActive(active)
-                xpengMapWindow?.setStreamActive(active)
+                xpengMapWindow?.setStreamActive(active && carplayNavigationActive)
                 // Replay appearance when the alternate screen is established after the main screen.
                 if (active && xpengMapWindow != null) syncAirPlayDarkMode(ThemeModeDiagnostics.Source.SESSION_ACTIVE)
                 // The stream is always negotiated on XPeng; tell the iPhone to hold it back while no window shows it.

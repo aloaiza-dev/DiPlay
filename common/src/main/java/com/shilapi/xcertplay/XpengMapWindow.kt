@@ -11,11 +11,12 @@ import android.view.TextureView
 import android.view.View
 import android.view.WindowManager
 import android.widget.FrameLayout
-import com.shilapi.xcertplay.airplay.AirPlayInsets
 import com.shilapi.xcertplay.airplay.CarPlayClusterDisplay
 
 /** G9 Vision's bounded presentation-window route, with DiPlay's own alternate video as source.
- * Main-thread only. No screen capture, activity launch on the instrument, or OEM state writes.
+ * Requests a card-sized cluster stream (520x580) and places it in the left card rectangle of
+ * the cluster, with the OEM card mask. Main-thread only. No screen capture, activity launch on
+ * the instrument, or OEM state writes.
  */
 internal class XpengMapWindow(context: Context, private val onSurface: (Surface?) -> Unit,
     private val report: (String) -> Unit) : AutoCloseable {
@@ -48,9 +49,9 @@ internal class XpengMapWindow(context: Context, private val onSurface: (Surface?
             }
         }
         root.addView(video, FrameLayout.LayoutParams(WIDTH, HEIGHT))
-        // Zoom around the car marker so it stays where the iPhone placed it.
-        video.pivotX = WIDTH * (BASE_SAFE_AREA.left + 100 - BASE_SAFE_AREA.right) / 200f
-        video.pivotY = HEIGHT * (BASE_SAFE_AREA.top + 100 - BASE_SAFE_AREA.bottom) / 200f
+        // Zoom around the card centre. Not checked on the car: where the iPhone puts the marker in this stream.
+        video.pivotX = WIDTH / 2f
+        video.pivotY = HEIGHT / 2f
         setZoom(zoomPercent(context))
     }
 
@@ -61,19 +62,18 @@ internal class XpengMapWindow(context: Context, private val onSurface: (Surface?
 
     fun show() {
         if (added) return
-        val size = Point().also(display::getRealSize)
         val params = WindowManager.LayoutParams(WIDTH, HEIGHT, TYPE_PRESENTATION,
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or
                 WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL or WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED,
             PixelFormat.TRANSLUCENT).apply {
             gravity = Gravity.TOP or Gravity.LEFT
-            x = (size.x - WIDTH) / 2
-            y = (size.y - HEIGHT) / 2
+            x = LEFT
+            y = TOP
             setTitle("DiPlay XPeng cluster map")
         }
         manager.addView(root, params)
         added = true
-        report("XPeng map: window added display=${display.displayId} rect=${params.x},${params.y},$WIDTH,$HEIGHT")
+        report("XPeng map: window added display=${display.displayId} rect=$LEFT,$TOP,$WIDTH,$HEIGHT")
     }
 
     fun setStreamActive(value: Boolean) {
@@ -105,8 +105,16 @@ internal class XpengMapWindow(context: Context, private val onSurface: (Surface?
     companion object {
         // Hidden in the public SDK; same framework window type used by G9 Vision.
         private const val TYPE_PRESENTATION = 2037
-        const val WIDTH = 1920
-        const val HEIGHT = 720
+        // Native CpMiniMapView card rectangle on the 1920x720 cluster (density 160):
+        // left card host: info_margin_start 36 px, info_card_width/height 520x580,
+        // info_common_margin_top 80 px.
+        const val WIDTH = XpengMapMask.WIDTH
+        const val HEIGHT = XpengMapMask.HEIGHT
+        const val LEFT = 36
+        const val TOP = 80
+        // Not measured on the car.
+        const val WIDTH_PHYSICAL_MM = 66
+        const val HEIGHT_PHYSICAL_MM = 74
         const val PREFS = "xpeng_map"
         const val KEY = "xpeng_map_window_experimental"
         fun enabled(context: Context) = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY, false)
@@ -121,7 +129,6 @@ internal class XpengMapWindow(context: Context, private val onSurface: (Surface?
             if (percent !in ZOOM_PERCENTS) return
             context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putInt(KEY_ZOOM, percent).apply()
         }
-        private val BASE_SAFE_AREA = AirPlayInsets(top = 25, bottom = 23, left = 36, right = 36)
         fun available(context: Context) = target(context) != null
 
         /** The driver switched the window on and this head unit can show it. */
@@ -133,8 +140,13 @@ internal class XpengMapWindow(context: Context, private val onSurface: (Surface?
                 it.isValid && Point().also(it::getRealSize).let { p -> p.x == 1920 && p.y == 720 }
             }
         }.getOrNull()
-        fun streamConfig(zoomSteps: Int = 0) = CarPlayClusterDisplay.config(WIDTH, HEIGHT, scalePercent = 100,
-            content = CarPlayClusterDisplay.Content.MAP,
-            baseSafeArea = BASE_SAFE_AREA, zoomSteps = zoomSteps)
+        fun streamConfig(zoomSteps: Int = 0) = CarPlayClusterDisplay.cardConfig(
+            widthPixels = WIDTH,
+            heightPixels = HEIGHT,
+            widthPhysicalMm = WIDTH_PHYSICAL_MM,
+            heightPhysicalMm = HEIGHT_PHYSICAL_MM,
+            content = CarPlayClusterDisplay.Content.INSTRUMENTS,
+            zoomSteps = zoomSteps,
+        )
     }
 }

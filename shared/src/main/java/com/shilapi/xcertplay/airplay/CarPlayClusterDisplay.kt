@@ -111,6 +111,28 @@ object CarPlayClusterDisplay {
         )
     }
 
+    /** A fixed-pixel cluster stream with no safe-area inset: the iPhone fills the whole panel. */
+    fun cardConfig(
+        widthPixels: Int,
+        heightPixels: Int,
+        widthPhysicalMm: Int,
+        heightPhysicalMm: Int,
+        content: Content,
+        zoomSteps: Int = 0,
+    ): AirPlayDisplayConfig = AirPlayDisplayConfig(
+        widthPixels = widthPixels,
+        heightPixels = heightPixels,
+        widthPhysicalMm = widthPhysicalMm,
+        heightPhysicalMm = heightPhysicalMm,
+        fps = FPS,
+        primaryInputDevice = 0,
+        features = 0,
+        initialUrl = content.url,
+        initialZoomSteps = if (content == Content.TURN_CARD) 0 else zoomSteps.coerceIn(0, MAX_ZOOM_STEPS),
+        safeArea = AirPlayInsets(),
+        safeAreaDrawOutside = true,
+    )
+
     // The safe area keeps its measured size around the marker and shrinks only where the marker
     // comes close to a panel edge, so the marker always sits at its centre.
     private fun safeArea(

@@ -329,6 +329,10 @@ class CarPlayVpnService : VpnService() {
                                 current.listener.onVideoPlaybackUiRequested(session)
                             }
 
+                            override fun onNavigationActive(session: AirPlaySession, active: Boolean) {
+                                current.listener.onNavigationActive(session, active)
+                            }
+
                             override fun onSessionEnded(session: AirPlaySession) {
                                 removeSession(session)
                                 if (current.listenerIdentity == null || !internalPeer) current.listener.onSessionEnded(session)

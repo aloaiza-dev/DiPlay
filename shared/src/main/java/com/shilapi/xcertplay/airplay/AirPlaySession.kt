@@ -40,6 +40,8 @@ interface AirPlaySessionListener {
     fun onDeviceInfo(session: AirPlaySession, info: AirPlayDeviceInfo) {}
     fun onHostUiRequested(session: AirPlaySession) {}
     fun onCommand(session: AirPlaySession, type: String, params: Map<String, Any?>) {}
+    /** A modesChanged reported the turn-by-turn app state (appStateID 3); see [navigationActive]. */
+    fun onNavigationActive(session: AirPlaySession, active: Boolean) {}
     /** Video in car: a playback message on a remote control session (X-Apple-StreamID). */
     fun onRemoteControlMessage(session: AirPlaySession, streamId: Long, message: Map<String, Any?>) {}
     /** Video in car: requestUI "videoplayback:", the iPhone asks the car to show its video player. */
@@ -108,6 +110,9 @@ class AirPlaySession(
     @Volatile var clusterStream = 0
         private set
     private var clusterStreamSetups = 0
+    /** The last turn-by-turn state a modesChanged reported on this session. */
+    @Volatile var navigationActive = false
+        private set
     @Volatile private var mainScreenToken: Any? = null
     @Volatile private var mainFrameRendered = false
     // Activity 重建后仍可判断当前会话的中控主视频是否已经出帧。
@@ -878,6 +883,13 @@ class AirPlaySession(
             "duckAudio" -> media.onAudioDuck(this, true)
             "unduckAudio" -> media.onAudioDuck(this, false)
         }
+        if (type == "modesChanged") {
+            debugLog("airplay modesChanged appStates=${params["appStates"]}")
+            navigationStateChange(params)?.let { active ->
+                navigationActive = active
+                listener.onNavigationActive(this, active)
+            }
+        }
         if (type == "requestUI" && string(params["url"]) == VideoInCar.UI_URL) {
             listener.onVideoPlaybackUiRequested(this)
         } else if (type == "requestUI") {
@@ -1117,6 +1129,18 @@ internal const val MAIN_BUFFERED_FEATURE = "mainBuffered"
 
 internal object IPhoneCornerMaskWireLimit {
     const val MAX_PNG_BYTES = 512 * 1024
+}
+
+/**
+ * The turn-by-turn state in a modesChanged, or null when it has no appStateID 3 entry.
+ * Unverified on a car: the `entity` key (non-zero = an owner holds navigation) is assumed.
+ * DiPlay's own /info sends `state` for the same ID.
+ */
+internal fun navigationStateChange(params: Map<String, Any?>): Boolean? {
+    val entry = (params["appStates"] as? List<*>)?.firstNotNullOfOrNull { state ->
+        (state as? Map<*, *>)?.takeIf { (it["appStateID"] as? Number)?.toInt() == 3 }
+    } ?: return null
+    return ((entry["entity"] as? Number)?.toInt() ?: 0) != 0
 }
 
 /** The mask may arrive inside the screen stream SETUP entry or in a runtime parameter plist. */

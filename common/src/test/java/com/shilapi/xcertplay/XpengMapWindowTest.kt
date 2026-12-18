@@ -1,5 +1,6 @@
 package com.shilapi.xcertplay
 
+import com.shilapi.xcertplay.airplay.AirPlayInsets
 import com.shilapi.xcertplay.airplay.CarPlayClusterDisplay
 import org.junit.Assert.*
 import org.junit.Test
@@ -17,21 +18,28 @@ class XpengMapWindowTest {
         assertFalse(XpengMapWindow.enabled(app))
     }
 
-    @Test fun requestedSourceMatchesOemCanvasAndKeepsTheMarkerInsideTheVisibleCenter() {
+    @Test fun requestedSourceIsTheNativeCardStreamInTheOemCardRectangle() {
         val config = XpengMapWindow.streamConfig()
+        assertEquals(520, config.widthPixels)
+        assertEquals(580, config.heightPixels)
         assertEquals(XpengMapWindow.WIDTH, config.widthPixels)
         assertEquals(XpengMapWindow.HEIGHT, config.heightPixels)
-        assertEquals(CarPlayClusterDisplay.MAP_URL, config.initialUrl)
-        assertEquals(1920, config.widthPixels)
-        assertEquals(720, config.heightPixels)
+        assertEquals(66, config.widthPhysicalMm)
+        assertEquals(74, config.heightPhysicalMm)
+        assertEquals(CarPlayClusterDisplay.Content.INSTRUMENTS.url, config.initialUrl)
+        assertEquals("maps:/car/instrumentcluster", config.initialUrl)
         assertEquals(30, config.fps)
-        val safe = requireNotNull(config.safeArea)
-        assertTrue(safe.left + safe.right < config.widthPixels)
-        assertTrue(safe.top + safe.bottom < config.heightPixels)
-        assertTrue(safe.left >= XpengMapMask.CLEAR_LEFT)
-        assertTrue(safe.right >= XpengMapMask.CLEAR_LEFT)
-        assertTrue(safe.top >= XpengMapMask.CLEAR_TOP)
-        assertTrue(config.heightPixels - safe.bottom <= XpengMapMask.CLEAR_BOTTOM)
+        assertEquals(0, config.primaryInputDevice)
+        assertEquals(0, config.features)
+        assertEquals(AirPlayInsets(), config.safeArea)
+        assertEquals(true, config.safeAreaDrawOutside)
+        assertEquals(0, config.initialZoomSteps)
+
+        // The card window matches the native CpMiniMapView rectangle in the left card slot.
+        assertEquals(520, XpengMapWindow.WIDTH)
+        assertEquals(580, XpengMapWindow.HEIGHT)
+        assertEquals(36, XpengMapWindow.LEFT)
+        assertEquals(80, XpengMapWindow.TOP)
     }
 
     @Test fun zoomDefaultsToNoneAndRejectsUnknownValues() {

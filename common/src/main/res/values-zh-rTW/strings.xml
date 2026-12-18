@@ -1097,7 +1097,7 @@
     <string name="settings_lyrics_blur_description">將歌詞後方的 CarPlay 畫面模糊，讓玻璃呈現其色彩。會佔用少量處理器資源，車機過慢時會自動關閉。</string>
     <string name="settings_lyrics_switch_hint">在車機螢幕上雙擊膠囊可開啟側邊欄；在側邊欄上點按膠囊圖示可返回。兩者都僅在車輛靜止時可用。</string>
     <string name="settings_xpeng_map_window">XPeng 儀表地圖視窗（實驗性）</string>
-    <string name="settings_xpeng_map_window_description">在儀表中央顯示 iPhone 獨立地圖，邊緣平滑漸變為透明。側邊卡片與狀態指示保持可見。需要啟用儀表地圖並使用相容的 XPeng 主機。部分應用程式可能不提供此影片。立即開始與停止。請停車後檢查位置。</string>
+    <string name="settings_xpeng_map_window_description">僅在逐向導航期間，於儀表左側卡片位置顯示 iPhone 地圖卡片，邊緣與原廠卡片一樣平滑漸變。需要啟用儀表地圖並使用相容的 XPeng 主機。部分應用程式可能不提供此影片。立即開始與停止。請停車後檢查位置。</string>
     <string name="settings_xpeng_map_zoom">XPeng 儀表地圖縮放</string>
     <string name="settings_xpeng_map_zoom_option">%1$d %%</string>
     <string name="settings_xpeng_map_zoom_description">以車標為中心放大地圖和車標。地圖邊緣會被裁掉。立即生效。請在停車時測試。</string>

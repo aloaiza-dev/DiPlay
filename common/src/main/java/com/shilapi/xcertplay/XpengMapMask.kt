@@ -1,81 +1,82 @@
 package com.shilapi.xcertplay
 
-import android.content.Context
-import android.graphics.BlurMaskFilter
+import android.graphics.Bitmap
 import android.graphics.Canvas
-import android.graphics.Color
-import android.graphics.LinearGradient
 import android.graphics.Paint
-import android.graphics.Path
 import android.graphics.PorterDuff
 import android.graphics.PorterDuffXfermode
-import android.graphics.RadialGradient
-import android.graphics.Shader
 import android.widget.FrameLayout
 
-/** Full OEM-size canvas that cuts the map out with the instrument app's own center-mask shape.
- * The OEM `MaskFullView` (map mode, 1920x720) tints these shapes over its map. Here the same shapes
- * are removed from the video with DST_OUT, so the theme background shows through and no day/night
- * color is needed. Shapes overlap by union, as the OEM tint does.
- * A hardware-accelerated window is required for the child TextureView.
+/**
+ * The XPeng instrument app's own 520x580 CarPlay card mask (`cp_navi_bg_mask_normal`).
+ * The OEM applies this bitmap to the alter-frame screenshot with DST_IN before CpMiniMapView
+ * shows it: soft edges on all four sides, rounded corners, and no day/night color.
+ * Here the same alpha profile is applied to the decoded video.
  */
-internal class XpengMapMask(context: Context) : FrameLayout(context) {
-    private val cut = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        xfermode = PorterDuffXfermode(PorterDuff.Mode.DST_OUT)
+internal class XpengMapMask(context: android.content.Context) : FrameLayout(context) {
+    private val mask = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        xfermode = PorterDuffXfermode(PorterDuff.Mode.DST_IN)
     }
-    private val topBlur = BlurMaskFilter(TOP_BLUR, BlurMaskFilter.Blur.NORMAL)
-    private val topPath = Path().apply {
-        moveTo(-150f, -150f)
-        lineTo(-150f, TOP_EDGE)
-        cubicTo(100f, TOP_EDGE - 40f, 560f, TOP_EDGE - 40f, 660f, TOP_EDGE)
-        lineTo(1260f, TOP_EDGE)
-        cubicTo(1360f, TOP_EDGE - 40f, 1820f, TOP_EDGE - 40f, 2070f, TOP_EDGE)
-        lineTo(2070f, -150f)
-        close()
-    }
-    private val sideColors = intArrayOf(OPAQUE, OPAQUE, CLEAR)
-    private val sideStops = floatArrayOf(0f, 0.8f, 1f)
-    private val topShader = LinearGradient(0f, 0f, 0f, TOP_GRADIENT, intArrayOf(OPAQUE, 0xE6000000.toInt()),
-        floatArrayOf(0f, 1f), Shader.TileMode.CLAMP)
-    private val bottomShader = LinearGradient(0f, CANVAS_HEIGHT, 0f, CANVAS_HEIGHT - BOTTOM_FADE,
-        intArrayOf(OPAQUE, 0xCC000000.toInt(), CLEAR), floatArrayOf(0f, 0.5f, 1f), Shader.TileMode.CLAMP)
-    private val leftShader = RadialGradient(0f, SIDE_CENTER_Y, SIDE_RADIUS, sideColors, sideStops, Shader.TileMode.CLAMP)
-    private val rightShader = RadialGradient(CANVAS_WIDTH, SIDE_CENTER_Y, SIDE_RADIUS, sideColors, sideStops, Shader.TileMode.CLAMP)
 
     override fun dispatchDraw(canvas: Canvas) {
-        // One isolated GPU layer: DST_OUT must affect the map, never the instrument underneath.
+        // One isolated GPU layer: DST_IN must affect the map, never the instrument underneath.
         val layer = canvas.saveLayer(0f, 0f, width.toFloat(), height.toFloat(), null)
         super.dispatchDraw(canvas)
-        cut.shader = topShader
-        cut.maskFilter = topBlur
-        canvas.drawPath(topPath, cut)
-        cut.maskFilter = null
-        cut.shader = bottomShader
-        canvas.drawRect(0f, CANVAS_HEIGHT - BOTTOM_FADE, CANVAS_WIDTH, CANVAS_HEIGHT, cut)
-        cut.shader = leftShader
-        canvas.drawCircle(0f, SIDE_CENTER_Y, SIDE_RADIUS, cut)
-        cut.shader = rightShader
-        canvas.drawCircle(CANVAS_WIDTH, SIDE_CENTER_Y, SIDE_RADIUS, cut)
+        canvas.drawBitmap(CARD_MASK, 0f, 0f, mask)
         canvas.restoreToCount(layer)
     }
 
     companion object {
-        const val CANVAS_WIDTH = 1920f
-        const val CANVAS_HEIGHT = 720f
-        // Values read from the instrument app's decompiled MaskFullView / MaskLeftAndRightView
-        // for the non-F30 (720px) layout. Not measured on the car yet.
-        private const val SIDE_RADIUS = 690f
-        private const val SIDE_CENTER_Y = 280f
-        private const val TOP_EDGE = 112f
-        private const val TOP_BLUR = 40f
-        private const val TOP_GRADIENT = 174f
-        private const val BOTTOM_FADE = 85f
-        private const val OPAQUE = Color.BLACK
-        private const val CLEAR = 0x00000000
+        const val WIDTH = 520
+        const val HEIGHT = 580
 
-        // Centered rectangle where the OEM tint is below 2% alpha: the map is fully visible here.
-        const val CLEAR_LEFT = 690f
-        const val CLEAR_TOP = 160f
-        const val CLEAR_BOTTOM = 635f
+        // Alpha profiles read from the cp_navi_bg_mask_normal asset. Not checked on the car yet.
+        // DST_OUT/MaskFullView is not used: the OEM card mask has its own soft edges and rounded corners.
+        private val LEFT_EDGE = intArrayOf(
+            27, 32, 39, 47, 55, 64, 73, 82, 93, 103, 113, 123, 133, 144, 154, 164,
+            174, 183, 192, 201, 209, 216, 223, 229, 234, 239, 243, 246, 248, 250, 251, 252,
+            253, 254, 254,
+        )
+        private val RIGHT_EDGE = intArrayOf(
+            254, 254, 253, 253, 251, 250, 248, 246, 243, 239, 234, 230, 224, 217, 211, 203,
+            195, 187, 178, 169, 159, 150, 141, 131, 121, 112, 102, 93, 84, 75, 67, 58,
+            50, 43, 36, 30, 25,
+        )
+        private val TOP_EDGE = intArrayOf(
+            0, 0, 0, 0, 0, 56, 69, 83, 97, 110, 123, 136, 149, 163, 176, 189,
+            202, 215, 229, 242,
+        )
+        private val BOTTOM_EDGE = intArrayOf(
+            254, 253, 253, 252, 223, 192, 161, 131, 101, 72, 44, 19,
+        )
+
+        private val CARD_MASK: Bitmap by lazy { buildMask() }
+
+        private fun buildMask(): Bitmap {
+            val horizontal = IntArray(WIDTH) { x ->
+                when {
+                    x < LEFT_EDGE.size -> LEFT_EDGE[x]
+                    x >= WIDTH - RIGHT_EDGE.size -> RIGHT_EDGE[x - (WIDTH - RIGHT_EDGE.size)]
+                    else -> 255
+                }
+            }
+            val vertical = IntArray(HEIGHT) { y ->
+                when {
+                    y < TOP_EDGE.size -> TOP_EDGE[y]
+                    y >= HEIGHT - BOTTOM_EDGE.size -> BOTTOM_EDGE[y - (HEIGHT - BOTTOM_EDGE.size)]
+                    else -> 255
+                }
+            }
+            val pixels = IntArray(WIDTH * HEIGHT)
+            for (y in 0 until HEIGHT) {
+                val vy = vertical[y]
+                val row = y * WIDTH
+                for (x in 0 until WIDTH) {
+                    val alpha = (horizontal[x] * vy + 127) / 255
+                    pixels[row + x] = (alpha shl 24) or 0x00FFFFFF
+                }
+            }
+            return Bitmap.createBitmap(pixels, WIDTH, HEIGHT, Bitmap.Config.ARGB_8888)
+        }
     }
 }

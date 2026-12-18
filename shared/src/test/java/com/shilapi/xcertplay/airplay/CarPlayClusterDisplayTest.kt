@@ -47,6 +47,28 @@ class CarPlayClusterDisplayTest {
     }
 
     @Test
+    fun fixedCardStreamFillsThePanelWithTheRequestedContent() {
+        val instruments = CarPlayClusterDisplay.Content.INSTRUMENTS
+        val config = CarPlayClusterDisplay.cardConfig(520, 580, 66, 74, instruments)
+        assertEquals(520, config.widthPixels)
+        assertEquals(580, config.heightPixels)
+        assertEquals(66, config.widthPhysicalMm)
+        assertEquals(74, config.heightPhysicalMm)
+        assertEquals(30, config.fps)
+        assertEquals(0, config.primaryInputDevice)
+        assertEquals(0, config.features)
+        assertEquals("maps:/car/instrumentcluster", config.initialUrl)
+        assertEquals(AirPlayInsets(), config.safeArea)
+        assertEquals(true, config.safeAreaDrawOutside)
+        assertEquals(0, config.initialZoomSteps)
+        assertEquals(2, CarPlayClusterDisplay.cardConfig(520, 580, 66, 74, instruments, zoomSteps = 2).initialZoomSteps)
+        assertEquals(CarPlayClusterDisplay.MAX_ZOOM_STEPS,
+            CarPlayClusterDisplay.cardConfig(520, 580, 66, 74, instruments, zoomSteps = 99).initialZoomSteps)
+        assertEquals("maps:/car/instrumentcluster/map",
+            CarPlayClusterDisplay.cardConfig(520, 580, 66, 74, CarPlayClusterDisplay.Content.MAP).initialUrl)
+    }
+
+    @Test
     fun theDashboardCanAskForTheTurnCardInstead() {
         val card = CarPlayClusterDisplay.config(1920, 720, content = CarPlayClusterDisplay.Content.TURN_CARD)
 
