@@ -7,6 +7,13 @@ plugins {
 val localAuthenticationAssets = providers.environmentVariable("DIPLAY_AUTH_ASSETS_DIR")
     .orNull?.let { file(it).canonicalFile }
 
+// Names each XPENG car build after its commit; "-dirty" marks uncommitted changes. Tags are excluded
+// so the value is always the commit.
+val xpengBuildCommit = providers.exec {
+    commandLine("git", "describe", "--always", "--dirty", "--abbrev=8", "--exclude", "*")
+    isIgnoreExitValue = true
+}.standardOutput.asText.map { it.trim().ifEmpty { "unknown" } }
+
 android {
     namespace = "com.shilapi.xcertplay"
     compileSdk {
@@ -59,7 +66,7 @@ android {
         create("xpeng") {
             dimension = "vendor"
             applicationIdSuffix = ".xpeng"
-            versionNameSuffix = "-xpeng"
+            versionNameSuffix = xpengBuildCommit.map { "-xpeng.$it" }.get()
             signingConfig = signingConfigs.getByName("xpeng")
         }
     }
