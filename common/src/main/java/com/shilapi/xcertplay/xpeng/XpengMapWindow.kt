@@ -1,4 +1,4 @@
-package com.shilapi.xcertplay
+package com.shilapi.xcertplay.xpeng
 
 import android.content.Context
 import android.graphics.PixelFormat

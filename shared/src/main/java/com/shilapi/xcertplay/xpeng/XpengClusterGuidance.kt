@@ -1,9 +1,10 @@
-package com.shilapi.xcertplay.hud
+package com.shilapi.xcertplay.xpeng
 
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import java.util.TimeZone
+import com.shilapi.xcertplay.hud.BydAppleManeuver
 
 /**
  * One update for the XPeng instrument cluster's directions card (`onAndroidAutoInfo`). The card has no

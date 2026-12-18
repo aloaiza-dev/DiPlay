@@ -1,4 +1,4 @@
-package com.shilapi.xcertplay.hud
+package com.shilapi.xcertplay.xpeng
 
 import android.content.Context
 import android.content.res.Configuration
@@ -9,6 +9,9 @@ import com.shilapi.xcertplay.iap2.wire.Iap2Frame
 import com.shilapi.xcertplay.shared.R
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
+import com.shilapi.xcertplay.hud.BydHudRouteState
+import com.shilapi.xcertplay.hud.BydOutputSettings
+import com.shilapi.xcertplay.hud.FceNavigationState
 
 /**
  * Publishes CarPlay guidance to the directions card of XPeng's instrument cluster, through a

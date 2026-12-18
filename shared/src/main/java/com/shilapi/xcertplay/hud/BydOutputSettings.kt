@@ -2,6 +2,7 @@ package com.shilapi.xcertplay.hud
 
 import android.content.Context
 import com.shilapi.xcertplay.transport.EvChargingConnectors
+import com.shilapi.xcertplay.xpeng.XpengClusterBridge
 
 /**
  * One user switch for BYD navigation output. On the tested car the windshield HUD mirrors what the

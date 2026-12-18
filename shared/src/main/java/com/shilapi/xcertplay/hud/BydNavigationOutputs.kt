@@ -2,6 +2,7 @@ package com.shilapi.xcertplay.hud
 
 import android.content.Context
 import com.shilapi.xcertplay.iap2.wire.Iap2Frame
+import com.shilapi.xcertplay.xpeng.XpengClusterBridge
 
 /** Nonblocking boundary between phone control messages and vendor services. */
 object BydNavigationOutputs {

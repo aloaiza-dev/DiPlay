@@ -1,4 +1,4 @@
-package com.shilapi.xcertplay.hud
+package com.shilapi.xcertplay.xpeng
 
 import android.annotation.SuppressLint
 import android.net.Uri
@@ -8,6 +8,7 @@ import android.os.DeadObjectException
 import android.os.IBinder
 import android.os.Parcel
 import java.io.File
+import com.shilapi.xcertplay.hud.AmbientWorkerOwnerLock
 
 /**
  * Called by app_process under the authorized shell identity. The XPeng instrument provider requires

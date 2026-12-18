@@ -1,4 +1,4 @@
-package com.shilapi.xcertplay
+package com.shilapi.xcertplay.xpeng
 
 import android.content.res.Configuration
 import android.graphics.Bitmap
@@ -18,6 +18,7 @@ import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import com.shilapi.xcertplay.DiPlayActivity
 
 /** Compact/full and RTL screenshots of the XPeng map setting at 1.5x text size. */
 @RunWith(RobolectricTestRunner::class)

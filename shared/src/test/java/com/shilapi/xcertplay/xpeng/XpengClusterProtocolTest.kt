@@ -1,4 +1,4 @@
-package com.shilapi.xcertplay.hud
+package com.shilapi.xcertplay.xpeng
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

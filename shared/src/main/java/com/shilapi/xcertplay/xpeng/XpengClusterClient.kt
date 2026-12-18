@@ -1,4 +1,4 @@
-package com.shilapi.xcertplay.hud
+package com.shilapi.xcertplay.xpeng
 
 import android.content.Context
 import android.os.SystemClock
