@@ -1549,7 +1549,8 @@ open class CarPlayHostActivity : ComponentActivity() {
         !isDestroyed && !handshakeResetInProgress && !shuttingDown.get()
 
     private fun ensureClusterPresentation() {
-        if (!AirPlayPersistence.loadClusterMapEnabled(this)) {
+        // The XPeng map window has its own switch and does not need the cluster map one.
+        if (!AirPlayPersistence.loadClusterMapEnabled(this) && !XpengMapWindow.active(this)) {
             clusterLaunchGate.reset()
             dismissClusterPresentation()
             return
@@ -6968,7 +6969,8 @@ open class CarPlayHostActivity : ComponentActivity() {
     private fun attachSurface(surface: Surface) {
         sink?.setSurface(SCREEN_TYPE_MAIN, surface)
         // Never give the cluster stream the main surface: a Surface takes one codec, and the loser's configure throws.
-        if (AirPlayPersistence.loadClusterMapEnabled(this) && clusterOutputReady() && !playerMode()) {
+        if ((AirPlayPersistence.loadClusterMapEnabled(this) || XpengMapWindow.active(this)) &&
+            clusterOutputReady() && !playerMode()) {
             clusterSurface?.let { sink?.setSurface(SCREEN_TYPE_ALT, it) }
         }
     }

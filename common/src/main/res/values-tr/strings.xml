@@ -1116,8 +1116,9 @@
     <string name="settings_lyrics_blur">Buzlu cam</string>
     <string name="settings_lyrics_blur_description">Sözlerin arkasındaki CarPlay görüntüsünü bulanıklaştırır; böylece cam onun renklerini alır. Biraz işlemci süresi kullanır ve ana ünite çok yavaşsa kendini kapatır.</string>
     <string name="settings_lyrics_switch_hint">Yan paneli açmak için aracın ekranındaki kapsüle iki kez dokunun. Panelde geri dönmek için kapsül simgesine dokunun. İkisi de yalnızca araç dururken çalışır.</string>
+    <string name="settings_xpeng_title">XPeng</string>
     <string name="settings_xpeng_map_window">XPeng gösterge panelinde harita penceresi (deneysel)</string>
-    <string name="settings_xpeng_map_window_description">iPhone\'un harita kartını, yalnızca adım adım navigasyon sırasında, gösterge panelinin sol kart yuvasında orijinal kartın yumuşak kenarlarıyla gösterir. Yukarıdaki gösterge paneli haritasını ve desteklenen bir XPeng ana ünitesini gerektirir. Bazı navigasyon uygulamaları bu videoyu sağlamayabilir. Hemen başlar ve durur. Yerleşimi park hâlindeyken test edin.</string>
+    <string name="settings_xpeng_map_window_description">iPhone\'un harita kartını, yalnızca adım adım navigasyon sırasında, gösterge panelinin sol kart yuvasında orijinal kartın yumuşak kenarlarıyla gösterir. Desteklenen bir XPeng ana ünitesi gerektirir. Bazı navigasyon uygulamaları bu videoyu sağlamayabilir. Hemen başlar ve durur. Yerleşimi park hâlindeyken test edin.</string>
     <string name="settings_xpeng_map_zoom">XPeng gösterge panelinde harita yakınlaştırma</string>
     <string name="settings_xpeng_map_zoom_option">%%%1$d</string>
     <string name="settings_xpeng_map_zoom_description">Haritayı ve araç işaretini işaretin çevresinde büyütür. Haritanın kenarları kesilir. Hemen uygulanır. Park hâlindeyken test edin.</string>

@@ -15,8 +15,8 @@ import com.shilapi.xcertplay.hud.FceNavigationState
 
 /**
  * Publishes CarPlay guidance to the directions card of XPeng's instrument cluster, through a
- * shell-UID helper ([XpengClusterTool]). Needs the navigation output switch
- * ([BydOutputSettings.enabled]) and its own opt-in ([BydOutputSettings.xpengCluster]).
+ * shell-UID helper ([XpengClusterTool]). Needs only its own opt-in ([BydOutputSettings.xpengCluster]),
+ * not the BYD navigation output switch.
  */
 internal object XpengClusterBridge {
     private const val TAG = "DiPlay-XPeng-Cluster"
@@ -57,7 +57,7 @@ internal object XpengClusterBridge {
     fun report(appContext: Context): String = synchronized(lock) {
         listOf(
             "providerVisible=${available(appContext)}",
-            "navigationOutputEnabled=${BydOutputSettings.enabled(appContext)} xpengOptIn=${BydOutputSettings.xpengCluster(appContext)}",
+            "xpengOptIn=${BydOutputSettings.xpengCluster(appContext)}",
             "initialized=${context != null} routeGuidance=${route.currentApple() != null} outputActive=${output?.active == true}",
             "helper: ${client?.lastEvent ?: "never started"}; updatesSent=${client?.sent ?: 0}",
         ).joinToString("\n")
@@ -105,7 +105,7 @@ internal object XpengClusterBridge {
     private fun refreshLocked() {
         val app = context ?: return
         val out = output ?: return
-        if (!(BydOutputSettings.enabled(app) && BydOutputSettings.xpengCluster(app))) return out.stop()
+        if (!BydOutputSettings.xpengCluster(app)) return out.stop()
         val apple = route.currentApple() ?: return out.stop()
         // No verified arrow (roundabout, U-turn, arrival) or no route totals yet: the card has nothing
         // true to show, and a held card would keep the last arrow with a frozen distance.

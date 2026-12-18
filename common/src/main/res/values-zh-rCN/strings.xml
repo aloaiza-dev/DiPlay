@@ -1097,8 +1097,9 @@
     <string name="settings_lyrics_blur">模糊玻璃</string>
     <string name="settings_lyrics_blur_description">将歌词后方的 CarPlay 画面模糊，让玻璃呈现其色彩。会占用少量处理器资源，车机过慢时会自动关闭。</string>
     <string name="settings_lyrics_switch_hint">在车机屏幕上双击胶囊可打开侧边栏；在侧边栏上点按胶囊图标可返回。两者都仅在车辆静止时可用。</string>
+    <string name="settings_xpeng_title">小鹏</string>
     <string name="settings_xpeng_map_window">XPeng 仪表地图窗口（实验性）</string>
-    <string name="settings_xpeng_map_window_description">仅在逐向导航期间，在仪表左侧卡片位置显示 iPhone 地图卡片，边缘与原厂卡片一样平滑渐变。需要启用仪表地图并使用兼容的 XPeng 主机。部分应用可能不提供此视频。立即开始和停止。请停车后检查位置。</string>
+    <string name="settings_xpeng_map_window_description">仅在逐向导航期间，在仪表左侧卡片位置显示 iPhone 地图卡片，边缘与原厂卡片一样平滑渐变。需要兼容的 XPeng 主机。部分应用可能不提供此视频。立即开始和停止。请停车后检查位置。</string>
     <string name="settings_xpeng_map_zoom">XPeng 仪表地图缩放</string>
     <string name="settings_xpeng_map_zoom_option">%1$d %%</string>
     <string name="settings_xpeng_map_zoom_description">以车标为中心放大地图和车标。地图边缘会被裁掉。立即生效。请在停车时测试。</string>

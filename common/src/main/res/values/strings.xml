@@ -1140,8 +1140,9 @@
     <string name="settings_lyrics_blur">Blurred glass</string>
     <string name="settings_lyrics_blur_description">Blurs the CarPlay picture behind the lyrics, so the glass takes its colours. Uses a little processor time and turns itself off if the head unit is too slow.</string>
     <string name="settings_lyrics_switch_hint">Double-tap the pill on the car’s screen to open the side rail. On the rail, tap the pill icon to go back. Both only work while the car is still.</string>
+    <string name="settings_xpeng_title">XPeng</string>
     <string name="settings_xpeng_map_window">Map window in the XPeng cluster (experimental)</string>
-    <string name="settings_xpeng_map_window_description">Shows the iPhone’s map card in the cluster’s left card slot, only during turn-by-turn navigation, with the OEM card’s soft edges. Requires the cluster map above and a supported XPeng head unit. Some navigation apps may not provide this video. Starts and stops at once. Test placement while parked.</string>
+    <string name="settings_xpeng_map_window_description">Shows the iPhone’s map card in the cluster’s left card slot, only during turn-by-turn navigation, with the OEM card’s soft edges. Requires a supported XPeng head unit. Some navigation apps may not provide this video. Starts and stops at once. Test placement while parked.</string>
     <string name="settings_xpeng_map_zoom">Map zoom in the XPeng cluster</string>
     <string name="settings_xpeng_map_zoom_option">%1$d %%</string>
     <string name="settings_xpeng_map_zoom_description">Enlarges the map and the car marker around the marker. The edges of the map are cut. Applies at once. Test while parked.</string>

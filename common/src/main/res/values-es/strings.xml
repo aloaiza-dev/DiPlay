@@ -1037,8 +1037,9 @@
     <string name="settings_lyrics_blur">Cristal difuminado</string>
     <string name="settings_lyrics_blur_description">Difumina la imagen de CarPlay detrás de la letra para que el cristal tome sus colores. Usa algo de procesador y se desactiva solo si la unidad principal es lenta.</string>
     <string name="settings_lyrics_switch_hint">Toca dos veces la cápsula en la pantalla del coche para abrir el panel lateral. En el panel, toca el icono de cápsula para volver. Ambos solo funcionan con el coche parado.</string>
+    <string name="settings_xpeng_title">XPeng</string>
     <string name="settings_xpeng_map_window">Ventana de mapa en el cuadro XPeng (experimental)</string>
-    <string name="settings_xpeng_map_window_description">Muestra la tarjeta de mapa del iPhone en el hueco de la tarjeta izquierda del cuadro, solo durante la navegación paso a paso, con los bordes suaves de la tarjeta original. Requiere el mapa del cuadro y una unidad XPeng compatible. Algunas apps no ofrecen este vídeo. Se inicia y se detiene al instante. Comprueba la posición con el coche estacionado.</string>
+    <string name="settings_xpeng_map_window_description">Muestra la tarjeta de mapa del iPhone en el hueco de la tarjeta izquierda del cuadro, solo durante la navegación paso a paso, con los bordes suaves de la tarjeta original. Requiere una unidad XPeng compatible. Algunas apps no ofrecen este vídeo. Se inicia y se detiene al instante. Comprueba la posición con el coche estacionado.</string>
     <string name="settings_xpeng_map_zoom">Zoom del mapa en el cuadro XPeng</string>
     <string name="settings_xpeng_map_zoom_option">%1$d %%</string>
     <string name="settings_xpeng_map_zoom_description">Amplía el mapa y el marcador del coche alrededor del marcador. Se recortan los bordes del mapa. Se aplica al instante. Pruébalo con el coche parado.</string>

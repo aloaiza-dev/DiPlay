@@ -139,6 +139,7 @@ internal enum class SettingsSection {
     ADVANCED_MEDIA,
     AMBIENT_LIGHTING,
     CAR_BUTTON,
+    XPENG,
     AUDIO_ROUTING,
     NAVIGATION_WHEEL,
     LOCATION,
@@ -168,6 +169,7 @@ internal object SettingsInformationArchitecture {
             SettingsSection.CARPLAY_CONTROLS,
             SettingsSection.WHEEL_KEYS,
             SettingsSection.CAR_BUTTON,
+            SettingsSection.XPENG,
         ),
         SettingsCategory.DIAGNOSTICS to setOf(SettingsSection.DIAGNOSTICS),
         SettingsCategory.ADVANCED to setOf(
@@ -2233,6 +2235,9 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
         }
         filteredSection(content, SettingsSection.CAR_BUTTON,
             getString(R.string.car_button_in_carplay), R.drawable.ic_dp_car) { card -> carButtonCard = card; carButtonControls(card) }
+        // Only XPENG head units see this card; it holds every XPENG-only control.
+        if (BydOutputSettings.xpengClusterAvailable(this)) filteredSection(content, SettingsSection.XPENG,
+            getString(R.string.settings_xpeng_title), R.drawable.ic_dp_car) { card -> xpengSettingsControls(card) }
         filteredSection(content, SettingsSection.AUDIO_ROUTING,
             getString(R.string.audio_routing), R.drawable.ic_dp_audio) { card ->
             mediaChannelControl(card)
@@ -2385,19 +2390,9 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
                 AirPlayPersistence.saveClusterMapEnabled(this, it)
                 render()
             }
-            if (clusterMapEnabled && XpengMapWindow.available(this)) {
-                xpengMapWindowControl(card)
-            }
-            if (clusterMapEnabled && (!DiLink51ClusterLayout.supported() || adbCluster)) {
-                val steps = 0..CarPlayClusterDisplay.MAX_ZOOM_STEPS
-                choice(card, getString(R.string.settings_cluster_map_zoom_steps),
-                    steps.map { if (it == 0) getString(R.string.settings_cluster_map_zoom_off) else getString(R.string.settings_cluster_map_zoom_steps_option, it) },
-                    AirPlayPersistence.loadClusterMapZoomSteps(this), reconnects = false) {
-                    AirPlayPersistence.saveClusterMapZoomSteps(this, it)
-                    markReconnectNeeded()
-                }
-                card.addView(label(getString(R.string.settings_cluster_map_zoom_steps_description), 14, MUTED))
-            }
+            // On XPeng this control is in the XPeng card instead.
+            if (clusterMapEnabled && (!DiLink51ClusterLayout.supported() || adbCluster) &&
+                !BydOutputSettings.xpengClusterAvailable(this)) clusterMapZoomStepsControl(card)
             if (clusterMapEnabled) {
                 val physicalCluster = clusterDisplay != null || adbCluster || diLink3
                 val player = com.shilapi.xcertplay.airplay.ClusterPlayerSettings.selected(this)
@@ -2702,7 +2697,7 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
         }
         // FCE head units show this card for their cluster's navigation view, which has its own opt-in.
         val bydNavigation = BydOutputSettings.available(this)
-        if (bydNavigation || BydOutputSettings.fceClusterAvailable() || BydOutputSettings.xpengClusterAvailable(this)) filteredSection(content, SettingsSection.BYD_NAVIGATION,
+        if (bydNavigation || BydOutputSettings.fceClusterAvailable()) filteredSection(content, SettingsSection.BYD_NAVIGATION,
             getString(R.string.byd_navigation), R.drawable.ic_dp_navigation) { card ->
             toggle(card, getString(R.string.navigation_on_hud_and_instrument_cluster),
                 getString(R.string.show_phone_navigation_arrows_distance_and_street_names_on),
@@ -2711,15 +2706,6 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
                 toggle(card, getString(R.string.settings_fce_cluster_guidance),
                     getString(R.string.settings_fce_cluster_guidance_description),
                     BydOutputSettings.fceCluster(this)) { BydOutputSettings.setFceCluster(this, it) }
-            }
-            if (BydOutputSettings.xpengClusterAvailable(this)) {
-                toggle(card, getString(R.string.settings_xpeng_cluster_guidance),
-                    getString(R.string.settings_xpeng_cluster_guidance_description),
-                    BydOutputSettings.xpengCluster(this), enabled = !adbSwitchChangePending) {
-                    BydOutputSettings.setXpengCluster(this, it)
-                    // The helper runs over DiPlay's own ADB key; the car asks for approval only here, never while driving.
-                    if (it) checkAdbState(mayAsk = true)
-                }
             }
             if (BydOutputSettings.standaloneHudAvailable(this)) {
                 toggle(card, getString(R.string.song_on_hud), getString(R.string.song_on_hud_description),
@@ -7027,6 +7013,32 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
     }
     // Routing changes affect the live cluster surface as soon as the host resumes.
     // Ask before saving them instead of promising to defer only part of the change.
+    private fun xpengSettingsControls(card: LinearLayout) {
+        toggle(card, getString(R.string.settings_xpeng_cluster_guidance),
+            getString(R.string.settings_xpeng_cluster_guidance_description),
+            BydOutputSettings.xpengCluster(this), enabled = !adbSwitchChangePending) {
+            BydOutputSettings.setXpengCluster(this, it)
+            // The helper runs over DiPlay's own ADB key; the car asks for approval only here, never while driving.
+            if (it) checkAdbState(mayAsk = true)
+        }
+        if (XpengMapWindow.available(this)) {
+            xpengMapWindowControl(card)
+            // The XPeng map stream also uses this zoom (see CarPlayHostActivity.clusterDisplayConfig).
+            clusterMapZoomStepsControl(card)
+        }
+    }
+
+    private fun clusterMapZoomStepsControl(card: LinearLayout) {
+        val steps = 0..CarPlayClusterDisplay.MAX_ZOOM_STEPS
+        choice(card, getString(R.string.settings_cluster_map_zoom_steps),
+            steps.map { if (it == 0) getString(R.string.settings_cluster_map_zoom_off) else getString(R.string.settings_cluster_map_zoom_steps_option, it) },
+            AirPlayPersistence.loadClusterMapZoomSteps(this), reconnects = false) {
+            AirPlayPersistence.saveClusterMapZoomSteps(this, it)
+            markReconnectNeeded()
+        }
+        card.addView(label(getString(R.string.settings_cluster_map_zoom_steps_description), 14, MUTED))
+    }
+
     // Starts and stops at once: the host adds or removes the window, and the cluster stream is already negotiated.
     private fun xpengMapWindowControl(card: LinearLayout) {
         toggle(card, getString(R.string.settings_xpeng_map_window),

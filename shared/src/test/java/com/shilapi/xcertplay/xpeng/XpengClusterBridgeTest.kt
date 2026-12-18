@@ -146,10 +146,10 @@ class XpengClusterBridgeTest {
     }
 
     @Test
-    fun `switch off sends nothing`() {
+    fun `the BYD navigation switch does not stop the XPeng card`() {
         BydOutputSettings.setEnabled(app, false)
-        maneuver(0, 2); route(1, 120, 0)
-        assertTrue(calls.isEmpty())
+        maneuver(0, 2, "Calle 8"); route(1, 120, 0)
+        assertEquals(listOf("connect", "8|120 m · Calle 8|3000|240|ETA1000"), calls)
     }
 
     @Test
