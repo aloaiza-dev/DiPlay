@@ -6109,13 +6109,13 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
                 carButtonSaved()
             }
         }, settingsButtonLayout())
-        if (custom != null || badge != CarBrandBadge.DEFAULT ||
-            name != AirPlayPersistence.DEFAULT_OEM_LABEL
-        ) parent.addView(
+        val defaultBadge = CarBrandBadge.fromKey(AirPlayPersistence.defaultCarBrand())
+        val defaultName = AirPlayPersistence.defaultOemLabel()
+        if (custom != null || badge != defaultBadge || name != defaultName) parent.addView(
             button(getString(R.string.settings_car_brand_reset), false) {
                 AirPlayPersistence.clearCustomAirPlayIcon(this)
-                AirPlayPersistence.saveCarBrand(this, CarBrandBadge.DEFAULT.key)
-                AirPlayPersistence.saveOemLabel(this, AirPlayPersistence.DEFAULT_OEM_LABEL)
+                AirPlayPersistence.saveCarBrand(this, defaultBadge.key)
+                AirPlayPersistence.saveOemLabel(this, defaultName)
                 refreshCarButton()
                 carButtonSaved()
             }, settingsButtonLayout())
@@ -6136,7 +6136,7 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
                 // The name is only replaced while it is still the default or a name a previous badge
                 // wrote. A name the user typed stays untouched.
                 val currentName = AirPlayPersistence.loadOemLabel(this)
-                if (currentName == AirPlayPersistence.DEFAULT_OEM_LABEL ||
+                if (currentName == AirPlayPersistence.defaultOemLabel() ||
                     CarBrandBadge.entries.filter { it != pending }.any { badgeName(it) == currentName }
                 ) {
                     AirPlayPersistence.saveOemLabel(this, badgeName(pending))

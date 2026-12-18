@@ -14,6 +14,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowAlertDialog
@@ -21,6 +22,17 @@ import org.robolectric.shadows.ShadowAlertDialog
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [28, 33], qualifiers = "en", manifest = Config.NONE)
 class CarBrandBadgePickerTest {
+
+    @Test fun theFlavorDefaultIsARealBadge() {
+        val app = RuntimeEnvironment.getApplication()
+        assertTrue(CarBrandBadge.entries.any { it.key == AirPlayPersistence.defaultCarBrand() })
+    }
+
+    @Test fun badgesAfterTheDefaultAreInAlphabeticalOrder() {
+        val app = RuntimeEnvironment.getApplication()
+        val labels = CarBrandBadge.entries.drop(1).map { app.getString(it.labelRes) }
+        assertEquals(labels.sorted(), labels)
+    }
 
     @Test fun eachBadgeSendsItsPackagedIconToTheIphone() {
         val activity = Robolectric.buildActivity(CarPlayHostActivity::class.java).get()

@@ -1098,7 +1098,7 @@
     <string name="video_gear_no_reply">ADB của hệ thống giải trí không phản hồi khi đọc số.</string>
     <string name="settings_usb_charging_medium">Trung bình (1 A)</string>
     <string name="settings_car_brand_title">Huy hiệu thương hiệu xe</string>
-    <string name="settings_car_brand_summary">Chọn huy hiệu dòng xe BYD mà CarPlay hiển thị trong danh sách ứng dụng. Tên chỉ được cập nhật khi vẫn là tên mặc định hoặc tên huy hiệu. Chọn một huy hiệu sẽ thay thế ảnh tùy chỉnh.</string>
+    <string name="settings_car_brand_summary">Chọn huy hiệu thương hiệu xe mà CarPlay hiển thị trong danh sách ứng dụng. Tên chỉ được cập nhật khi vẫn là tên mặc định hoặc tên huy hiệu. Chọn một huy hiệu sẽ thay thế ảnh tùy chỉnh.</string>
     <string name="settings_car_brand_default">Mặc định (BYD)</string>
     <string name="settings_car_brand_wangchao">Dynasty</string>
     <string name="settings_car_brand_haiyang">Ocean</string>
@@ -1106,6 +1106,7 @@
     <string name="settings_car_brand_denza">Denza</string>
     <string name="settings_car_brand_yangwang">Yangwang</string>
     <string name="settings_car_brand_linghui">Linghui</string>
+    <string name="settings_car_brand_xpeng">XPeng</string>
     <string name="settings_car_brand_reset_image">Khôi phục huy hiệu thương hiệu</string>
     <string name="settings_car_brand_reset">Khôi phục huy hiệu và tên mặc định</string>
     <string name="last_carplay_connection_problem">Lần kết nối CarPlay gần nhất (%1$s): %2$s</string>

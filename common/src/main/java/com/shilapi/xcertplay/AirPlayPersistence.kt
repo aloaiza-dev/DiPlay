@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.SharedPreferences
 import android.os.Build
 import com.shilapi.xcertplay.airplay.AirPlayDisplaySettings
+import com.shilapi.xcertplay.host.BuildConfig
 import com.shilapi.xcertplay.airplay.AirPlayPhysicalSizeBasis
 import com.shilapi.xcertplay.airplay.CarPlayDisplayScale
 import com.shilapi.xcertplay.airplay.CarPlayClusterDisplay
@@ -163,8 +164,8 @@ object AirPlayPersistence {
 
     const val DEFAULT_MANUFACTURER = "DiPlay"
     const val DEFAULT_MODEL = "DiPlay"
+    /** The name of the BYD badge. The flavor's default name is [defaultOemLabel]. */
     const val DEFAULT_OEM_LABEL = "BYD"
-    const val DEFAULT_CAR_BRAND = "default"
     const val DEFAULT_MFI_I2C_PATH = "/dev/i2c-1"
 
     fun loadAmbientDelaySeconds(context: Context): Int =
@@ -678,11 +679,13 @@ object AirPlayPersistence {
             .apply()
     }
 
+    fun defaultOemLabel(): String = BuildConfig.DEFAULT_OEM_LABEL
+
     fun loadOemLabel(context: Context): String =
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-            .getString(KEY_OEM_LABEL, DEFAULT_OEM_LABEL)
+            .getString(KEY_OEM_LABEL, null)
             // iOS hides the car icon without a label.
-            .orEmpty().ifBlank { DEFAULT_OEM_LABEL }
+            .orEmpty().ifBlank { defaultOemLabel() }
 
     fun saveOemLabel(context: Context, oemLabel: String) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
@@ -691,14 +694,16 @@ object AirPlayPersistence {
     }
 
     /**
-     * BYD-series badge preset shown in CarPlay: "default" uses the packaged BYD icon, any other value
-     * maps to a matching res/raw icon. A custom gallery image (see [loadCustomAirPlayIconFile]) still
+     * Badge preset shown in CarPlay: "default" uses the packaged BYD icon, any other value maps to a
+     * matching res/raw icon. Unset, it is the flavor's [defaultCarBrand]. A custom gallery image (see [loadCustomAirPlayIconFile]) still
      * takes priority over this preset.
      */
+    fun defaultCarBrand(): String = BuildConfig.DEFAULT_CAR_BRAND
+
     fun loadCarBrand(context: Context): String =
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-            .getString(KEY_CAR_BRAND, DEFAULT_CAR_BRAND)
-            .orEmpty().ifBlank { DEFAULT_CAR_BRAND }
+            .getString(KEY_CAR_BRAND, null)
+            .orEmpty().ifBlank { defaultCarBrand() }
 
     fun saveCarBrand(context: Context, brand: String) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()

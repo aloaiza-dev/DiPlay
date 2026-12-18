@@ -837,7 +837,7 @@
     <string name="car_button_saved_next_connection">Enregistré. CarPlay affichera la nouvelle icône et le nouveau nom à sa prochaine connexion.</string>
     <string name="this_head_unit_has_no_image_picker">Cet autoradio n’a pas de sélecteur d’images.</string>
     <string name="settings_car_brand_title">Badge de la marque</string>
-    <string name="settings_car_brand_summary">Choisit le badge de la gamme BYD que CarPlay affiche dans sa liste d’apps. Le nom n’est modifié que s’il est encore celui par défaut ou celui d’un badge. Choisir un badge remplace une image personnalisée.</string>
+    <string name="settings_car_brand_summary">Choisit le badge de marque que CarPlay affiche dans sa liste d’apps. Le nom n’est modifié que s’il est encore celui par défaut ou celui d’un badge. Choisir un badge remplace une image personnalisée.</string>
     <string name="settings_car_brand_default">Par défaut (BYD)</string>
     <string name="settings_car_brand_wangchao">Dynasty</string>
     <string name="settings_car_brand_haiyang">Ocean</string>
@@ -845,6 +845,7 @@
     <string name="settings_car_brand_denza">Denza</string>
     <string name="settings_car_brand_yangwang">Yangwang</string>
     <string name="settings_car_brand_linghui">Linghui</string>
+    <string name="settings_car_brand_xpeng">XPeng</string>
     <string name="settings_car_brand_reset_image">Revenir au badge de la marque</string>
     <string name="settings_car_brand_reset">Rétablir le badge et le nom par défaut</string>
     <string name="settings_ambient_title">Éclairage d’ambiance (expérimental)</string>

@@ -17,11 +17,16 @@ android {
     // (none exists yet). Local-only: never part of an upstream PR.
     flavorDimensions += "vendor"
     productFlavors {
+        // The car-button badge and name a new install shows (see AirPlayPersistence.loadCarBrand).
         create("upstream") {
             dimension = "vendor"
+            buildConfigField("String", "DEFAULT_CAR_BRAND", "\"default\"")
+            buildConfigField("String", "DEFAULT_OEM_LABEL", "\"BYD\"")
         }
         create("xpeng") {
             dimension = "vendor"
+            buildConfigField("String", "DEFAULT_CAR_BRAND", "\"xpeng\"")
+            buildConfigField("String", "DEFAULT_OEM_LABEL", "\"XPeng\"")
         }
     }
 
@@ -32,6 +37,7 @@ android {
 
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 
     testOptions {
