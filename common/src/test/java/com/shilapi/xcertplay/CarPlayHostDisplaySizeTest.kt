@@ -291,6 +291,32 @@ class CarPlayHostDisplaySizeTest {
         assertEquals(0, keepLogs())
     }
 
+    // XPeng stays in multi-window mode in full screen: its full window is the full-screen area, not a split one,
+    // and must not be remembered as the split window.
+    @Test @Config(qualifiers = "w2400dp-h1200dp-land-mdpi")
+    fun aFullWindowInMultiWindowModeUsesTheFullScreenArea() {
+        val areas = CarPlayViewAreas.build(2400, 1200, CarPlayDock.AUTOMATIC, 1563f / 2400 to 1015f / 1200)!!
+        val full = areas.current
+        val split = areas.index(CarPlayViewAreas.Kind.SPLIT_SCREEN, false, null)!!
+        val controller = org.mockito.Mockito.mock(CarPlayController::class.java)
+        org.mockito.Mockito.`when`(controller.showViewArea(org.mockito.ArgumentMatchers.anyInt())).thenReturn(true)
+        setField("controller", controller)
+        setField("maximumDetectedWidthPixels", 2400)
+        setField("maximumDetectedHeightPixels", 1200)
+        setField("activeDisplaySize", size(2400, 1200))
+        setField("sessionDisplay", CarPlaySessionDisplay(2400, 1200, invoke("displayRotation") as Int, true, true, 2400, 1200, areas))
+        shadowOf(activity).setInMultiWindowMode(true)
+
+        applySize(1563, 1015)
+        org.mockito.Mockito.verify(controller).showViewArea(split)
+        applySize(2400, 1200)
+
+        org.mockito.Mockito.verify(controller).showViewArea(full)
+        assertEquals(full, areas.current)
+        assertEquals(1563f / 2400 to 1015f / 1200, SplitScreenSettings.window(activity, false))
+        assertEquals(0, getField("restartGeneration"))
+    }
+
     // #1180, DiLink 4.0 with the navigation bar shown: DiPlay's own video player hides the system bars and
     // the CarPlay window behind it grew from 1920x990 to 1920x1032 just after the video stream's SETUP,
     // which reconnected CarPlay and stopped the video. The bars come back about 0.5 s after DiPlay does.

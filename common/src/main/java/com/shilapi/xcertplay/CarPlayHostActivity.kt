@@ -5291,7 +5291,7 @@ open class CarPlayHostActivity : ComponentActivity() {
         val divider = (systemDimension("docked_stack_divider_thickness") -
             2 * systemDimension("docked_stack_divider_insets")).coerceAtLeast(0)
         val splitWindow: (Boolean) -> Pair<Float, Float>? = { portrait ->
-            if (SplitScreenSettings.enabled(this) && (!inSplitScreen || splitWindowNow != null)) {
+            if (SplitScreenSettings.enabled(this) && (!inSplitWindow(size) || splitWindowNow != null)) {
                 val window = if (portrait) portraitWindow else landscapeWindow
                 val expected = SplitScreenSettings.expectedWindow(portrait, screenLong, screenShort,
                     statusBar, navigationBar, divider)
@@ -6141,7 +6141,7 @@ open class CarPlayHostActivity : ComponentActivity() {
         // change need not wait for the size to settle. A later size of the same change applies again.
         val areas = sessionDisplay?.viewAreas
         val splitToggled = areas != null && areas.areas.indices.any { areas.kindOf(it) == CarPlayViewAreas.Kind.SPLIT_SCREEN } &&
-            (areas.kindOf(areas.current) == CarPlayViewAreas.Kind.SPLIT_SCREEN) != isMultiWindowActive()
+            (areas.kindOf(areas.current) == CarPlayViewAreas.Kind.SPLIT_SCREEN) != inSplitWindow(size)
         mainHandler.postDelayed(applyDisplaySize,
             if (areas?.turnsWithScreen == true || splitToggled) 0L else DISPLAY_CHANGE_DEBOUNCE_MILLIS)
     }
@@ -6149,6 +6149,10 @@ open class CarPlayHostActivity : ComponentActivity() {
     private fun isMultiWindowActive(): Boolean {
         return Build.VERSION.SDK_INT >= Build.VERSION_CODES.N && isInMultiWindowMode
     }
+
+    /** In multi-window and smaller than the largest window seen: XPeng stays in multi-window in full screen too. */
+    private fun inSplitWindow(size: DisplaySize): Boolean = isMultiWindowActive() && (maximumDetectedWidthPixels == 0 ||
+        size.width < maximumDetectedWidthPixels || size.height < maximumDetectedHeightPixels)
 
 
     private fun statusBarShown(): Boolean? =
@@ -6238,7 +6242,7 @@ open class CarPlayHostActivity : ComponentActivity() {
     private fun applyViewArea(size: DisplaySize, display: CarPlaySessionDisplay): Boolean {
         val areas = display.viewAreas ?: return false
         if (controller == null || menuOpen || handshakeResetInProgress || shuttingDown.get()) return false
-        val split = isMultiWindowActive()
+        val split = inSplitWindow(size)
         // A full window's own shape tells the screen's orientation; during a turn the display metrics and
         // rotation can lag behind the window. A split-screen window can have either shape, so it asks the
         // display, which is settled then.
