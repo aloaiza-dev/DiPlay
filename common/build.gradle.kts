@@ -17,16 +17,19 @@ android {
     // (none exists yet). Local-only: never part of an upstream PR.
     flavorDimensions += "vendor"
     productFlavors {
-        // The car-button badge and name a new install shows (see AirPlayPersistence.loadCarBrand).
+        // The car-button badge and name a new install shows (see AirPlayPersistence.loadCarBrand), and
+        // whether split-screen support starts on (XPeng opens apps in split screen).
         create("upstream") {
             dimension = "vendor"
             buildConfigField("String", "DEFAULT_CAR_BRAND", "\"default\"")
             buildConfigField("String", "DEFAULT_OEM_LABEL", "\"BYD\"")
+            buildConfigField("boolean", "DEFAULT_SPLIT_SCREEN", "false")
         }
         create("xpeng") {
             dimension = "vendor"
             buildConfigField("String", "DEFAULT_CAR_BRAND", "\"xpeng\"")
             buildConfigField("String", "DEFAULT_OEM_LABEL", "\"XPeng\"")
+            buildConfigField("boolean", "DEFAULT_SPLIT_SCREEN", "true")
         }
     }
 

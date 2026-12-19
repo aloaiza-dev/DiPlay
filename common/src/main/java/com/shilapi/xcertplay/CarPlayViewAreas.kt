@@ -201,7 +201,8 @@ object SplitScreenSettings {
     private const val PREFS = "diplay_split_screen"
     private const val KEY_ENABLED = "enabled"
 
-    fun enabled(context: Context): Boolean = prefs(context).getBoolean(KEY_ENABLED, false)
+    fun enabled(context: Context): Boolean =
+        prefs(context).getBoolean(KEY_ENABLED, com.shilapi.xcertplay.host.BuildConfig.DEFAULT_SPLIT_SCREEN)
 
     fun setEnabled(context: Context, enabled: Boolean) = prefs(context).edit().putBoolean(KEY_ENABLED, enabled).apply()
 
