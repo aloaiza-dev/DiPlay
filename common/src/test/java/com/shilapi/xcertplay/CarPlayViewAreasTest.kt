@@ -14,6 +14,17 @@ class CarPlayViewAreasTest {
     private val split = 1270f / 2560 to 1208f / 1440
 
     @Test
+    fun aSessionStartedInSplitScreenLeavesItWithoutReconnecting() {
+        // XPeng's split screen gives DiPlay 1563x1015 of the 2400x1200 screen.
+        val areas = CarPlayViewAreas.build(2400, 1200, CarPlayDock.AUTOMATIC, splitWindow = 1563f / 2400 to 1015f / 1200)!!
+        val start = areas.indexFor(1563, 1015, splitScreen = true)!!
+        assertEquals(Kind.SPLIT_SCREEN, areas.kindOf(start))
+        assertEquals(AirPlayViewArea(1562, 1014), areas.areas[start])
+        areas.use(start)
+        assertEquals(Kind.FULL_SCREEN, areas.kindOf(areas.indexFor(2400, 1200, splitScreen = false)!!))
+    }
+
+    @Test
     fun automaticDockWithoutSplitScreenNeedsNoAreas() {
         assertNull(CarPlayViewAreas.build(2560, 1440, CarPlayDock.AUTOMATIC, splitWindow = null))
     }

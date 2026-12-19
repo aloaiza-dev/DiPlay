@@ -5264,15 +5264,25 @@ open class CarPlayHostActivity : ComponentActivity() {
             useIphoneCornerMask = nativeMasks,
         )
         // A fixed dock, split-screen support or a turning screen declares several areas the car switches
-        // between live. A session that starts in split screen sizes its canvas to that window, so it keeps
-        // the plain canvas and one area for it.
+        // between live. A session that starts in split screen with split-screen support gets the full
+        // window's canvas (see startCarPlay) and starts in its split area; without it, the canvas is that window.
         val inSplitScreen = isMultiWindowActive()
+        val splitWindowNow = activeDisplaySize?.takeIf {
+            inSplitScreen && SplitScreenSettings.enabled(this) && it != size
+        }
         val dock = CarPlayDock.load(this).also { sessionDock = it }
         // The whole screen and CarPlay's full window in each orientation: the system bars take their
         // place in both, so a remembered split window is sized against the window of its orientation.
         val screen = android.util.DisplayMetrics().also { windowManager.defaultDisplay.getRealMetrics(it) }
         val screenLong = maxOf(screen.widthPixels, screen.heightPixels)
         val screenShort = minOf(screen.widthPixels, screen.heightPixels)
+        // Remember this window first, so the split area has its exact shape and the picture is not stretched.
+        if (splitWindowNow != null && screenLong > 0 && screenShort > 0) {
+            if (screenPortrait()) SplitScreenSettings.saveWindow(this, true,
+                splitWindowNow.width / screenShort.toFloat(), splitWindowNow.height / screenLong.toFloat())
+            else SplitScreenSettings.saveWindow(this, false,
+                splitWindowNow.width / screenLong.toFloat(), splitWindowNow.height / screenShort.toFloat())
+        }
         val (landscapeWindow, portraitWindow) = CarPlayRotation.turnedWindows(size.width, size.height,
             screen.widthPixels, screen.heightPixels)
         // Before DiPlay has seen a split window, expect one from the screen, its bars and Android's divider.
@@ -5281,7 +5291,7 @@ open class CarPlayHostActivity : ComponentActivity() {
         val divider = (systemDimension("docked_stack_divider_thickness") -
             2 * systemDimension("docked_stack_divider_insets")).coerceAtLeast(0)
         val splitWindow: (Boolean) -> Pair<Float, Float>? = { portrait ->
-            if (SplitScreenSettings.enabled(this) && !inSplitScreen) {
+            if (SplitScreenSettings.enabled(this) && (!inSplitScreen || splitWindowNow != null)) {
                 val window = if (portrait) portraitWindow else landscapeWindow
                 val expected = SplitScreenSettings.expectedWindow(portrait, screenLong, screenShort,
                     statusBar, navigationBar, divider)
@@ -5316,6 +5326,10 @@ open class CarPlayHostActivity : ComponentActivity() {
                 CarPlayViewAreas.Screen(portrait.first, portrait.second, portrait = true),
             ), dock, splitWindow, startPortrait = size.height > size.width, sidePanel = SidePanelSettings.enabled(this),
                 rightHandDrive = rightHandDrive)
+        }
+        if (splitWindowNow != null) viewAreas?.let { areas ->
+            areas.indexFor(splitWindowNow.width, splitWindowNow.height, splitScreen = true, portrait = screenPortrait())
+                ?.takeIf { areas.kindOf(it) == CarPlayViewAreas.Kind.SPLIT_SCREEN }?.let(areas::use)
         }
         pendingViewAreas = viewAreas
         val declared = if (viewAreas == null) canvas else canvas.copy(viewAreas = viewAreas.areas, initialViewArea = viewAreas.current)
@@ -5934,10 +5948,10 @@ open class CarPlayHostActivity : ComponentActivity() {
         mfiTarget = AirPlayPersistence.loadMfiTarget(this)
         runCatching { DiPlayBootstrap.ensure(this, mfiTarget) }
         val config = createRuntimeConfig()
-        val effectiveSize = if (isMultiWindowActive() && !AirPlayPersistence.loadAdaptPipResolution(this) &&
-            maximumDetectedWidthPixels >= size.width && maximumDetectedHeightPixels >= size.height &&
-            (maximumDetectedWidthPixels > size.width || maximumDetectedHeightPixels > size.height)) {
-            DisplaySize(maximumDetectedWidthPixels, maximumDetectedHeightPixels)
+        // With split-screen support the full canvas holds a split area, so leaving split screen needs no reconnect.
+        val effectiveSize = if (isMultiWindowActive() &&
+            (!AirPlayPersistence.loadAdaptPipResolution(this) || SplitScreenSettings.enabled(this))) {
+            fullWindowAround(size) ?: size
         } else {
             size
         }
@@ -6123,9 +6137,13 @@ open class CarPlayHostActivity : ComponentActivity() {
         // again once the bars it hid are back, or that apply reconnects at the player's size (#1180).
         if (sessionDisplay != null && videoPlayerCoversHost()) videoPlayerHeldSize = true
         pendingDisplaySize = size
-        // With a turning screen's square canvas nothing reconnects, so the turn need not wait for the size to settle.
+        // With a turning screen's square canvas, or a split area to move to or from, nothing reconnects, so the
+        // change need not wait for the size to settle. A later size of the same change applies again.
+        val areas = sessionDisplay?.viewAreas
+        val splitToggled = areas != null && areas.areas.indices.any { areas.kindOf(it) == CarPlayViewAreas.Kind.SPLIT_SCREEN } &&
+            (areas.kindOf(areas.current) == CarPlayViewAreas.Kind.SPLIT_SCREEN) != isMultiWindowActive()
         mainHandler.postDelayed(applyDisplaySize,
-            if (sessionDisplay?.viewAreas?.turnsWithScreen == true) 0L else DISPLAY_CHANGE_DEBOUNCE_MILLIS)
+            if (areas?.turnsWithScreen == true || splitToggled) 0L else DISPLAY_CHANGE_DEBOUNCE_MILLIS)
     }
 
     private fun isMultiWindowActive(): Boolean {
@@ -6295,7 +6313,11 @@ open class CarPlayHostActivity : ComponentActivity() {
             val where = sharedWindowPlace() ?: return null
             // The negotiated canvas may be square to support screen rotation; compare the
             // actual startup window instead, or every return to a landscape window looks like PiP.
-            val baseAspect = display.windowWidth.toDouble() / display.windowHeight
+            // A split area in use is the window's shape, not the startup window's.
+            val split = display.viewAreas?.takeIf { it.kindOf(it.current) == CarPlayViewAreas.Kind.SPLIT_SCREEN }
+                ?.let { it.areas[it.current] }
+            val baseAspect = if (split != null) split.width.toDouble() / split.height
+                else display.windowWidth.toDouble() / display.windowHeight
             val currentAspect = newSize.width.toDouble() / newSize.height
             val aspectDiff = kotlin.math.abs(currentAspect / baseAspect - 1.0)
             if (aspectDiff > 0.08 && AirPlayPersistence.loadAdaptPipResolution(this)) {
@@ -6362,6 +6384,20 @@ open class CarPlayHostActivity : ComponentActivity() {
         }
         if (sidePanelShown) placeSidePanel(viewWidth, viewHeight)
         placeSidePanelTab(viewWidth, viewHeight)
+    }
+
+    /**
+     * The largest window seen on this screen when it holds [size] and is larger, or null. Each side is a
+     * separate maximum, so a value that does not fit the real screen (after a turn) is refused.
+     */
+    @Suppress("DEPRECATION")
+    private fun fullWindowAround(size: DisplaySize): DisplaySize? {
+        val width = maximumDetectedWidthPixels
+        val height = maximumDetectedHeightPixels
+        if (width < size.width || height < size.height || (width == size.width && height == size.height)) return null
+        val screen = android.util.DisplayMetrics().also { windowManager.defaultDisplay.getRealMetrics(it) }
+        if (width > screen.widthPixels || height > screen.heightPixels) return null
+        return DisplaySize(width, height)
     }
 
     private fun recordDetectedMaximum(size: DisplaySize) {
