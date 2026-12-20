@@ -1153,9 +1153,6 @@
     <string name="settings_xpeng_title">XPeng</string>
     <string name="settings_xpeng_map_window">Map window in the XPeng cluster (experimental)</string>
     <string name="settings_xpeng_map_window_description">Shows the iPhone’s map card in the cluster’s left card slot, only during turn-by-turn navigation, with the OEM card’s soft edges. Requires a supported XPeng head unit. Some navigation apps may not provide this video. Starts and stops at once. Test placement while parked.</string>
-    <string name="settings_xpeng_map_zoom">Map zoom in the XPeng cluster</string>
-    <string name="settings_xpeng_map_zoom_option">%1$d %%</string>
-    <string name="settings_xpeng_map_zoom_description">Enlarges the map and the car marker around the marker. The edges of the map are cut. Applies at once. Test while parked.</string>
     <string name="settings_cluster_map_zoom_steps">Map zoom at connection (iPhone steps)</string>
     <string name="settings_cluster_map_zoom_off">Off</string>
     <string name="settings_cluster_map_zoom_steps_option">+%1$d</string>

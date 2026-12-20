@@ -29,9 +29,7 @@ internal class XpengClusterHost(
     val showing: Boolean get() = window?.showing == true
 
     private val settingsListener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
-        if (key == XpengMapWindow.KEY_ZOOM) {
-            activity.runOnUiThread { window?.setZoom(XpengMapWindow.zoomPercent(activity)) }
-        } else if (key == AirPlayPersistence.KEY_CLUSTER_MAP || key == XpengMapWindow.KEY) {
+        if (key == AirPlayPersistence.KEY_CLUSTER_MAP || key == XpengMapWindow.KEY) {
             activity.runOnUiThread { if (!activity.isDestroyed && available) ensurePresentation() }
         }
     }
@@ -53,8 +51,7 @@ internal class XpengClusterHost(
     }
 
     /** Always asked for on XPeng: the iPhone creates its second display only when the session starts. */
-    fun streamConfig(zoomSteps: Int): AirPlayDisplayConfig? =
-        if (available) XpengMapWindow.streamConfig(zoomSteps) else null
+    fun streamConfig(): AirPlayDisplayConfig? = if (available) XpengMapWindow.streamConfig() else null
 
     /** Shows the window when the driver switched it on. False when the cluster belongs to another route. */
     fun present(altStreamActive: Boolean): Boolean {

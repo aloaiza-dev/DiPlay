@@ -49,15 +49,6 @@ internal class XpengMapWindow(context: Context, private val onSurface: (Surface?
             }
         }
         root.addView(video, FrameLayout.LayoutParams(WIDTH, HEIGHT))
-        // Zoom around the card centre. Not checked on the car: where the iPhone puts the marker in this stream.
-        video.pivotX = WIDTH / 2f
-        video.pivotY = HEIGHT / 2f
-        setZoom(zoomPercent(context))
-    }
-
-    fun setZoom(percent: Int) {
-        video.scaleX = percent / 100f
-        video.scaleY = percent / 100f
     }
 
     fun show() {
@@ -126,14 +117,6 @@ internal class XpengMapWindow(context: Context, private val onSurface: (Surface?
         fun saveEnabled(context: Context, value: Boolean) {
             context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY, value).apply()
         }
-        const val KEY_ZOOM = "xpeng_map_zoom_percent"
-        val ZOOM_PERCENTS = listOf(100, 125, 150, 175)
-        fun zoomPercent(context: Context) = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-            .getInt(KEY_ZOOM, 100).takeIf { it in ZOOM_PERCENTS } ?: 100
-        fun saveZoomPercent(context: Context, percent: Int) {
-            if (percent !in ZOOM_PERCENTS) return
-            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putInt(KEY_ZOOM, percent).apply()
-        }
         fun available(context: Context) = target(context) != null
 
         /** The driver switched the window on and this head unit can show it. */
@@ -145,13 +128,12 @@ internal class XpengMapWindow(context: Context, private val onSurface: (Surface?
                 it.isValid && Point().also(it::getRealSize).let { p -> p.x == 1920 && p.y == 720 }
             }
         }.getOrNull()
-        fun streamConfig(zoomSteps: Int = 0) = CarPlayClusterDisplay.cardConfig(
+        fun streamConfig() = CarPlayClusterDisplay.cardConfig(
             widthPixels = WIDTH,
             heightPixels = HEIGHT,
             widthPhysicalMm = WIDTH_PHYSICAL_MM,
             heightPhysicalMm = HEIGHT_PHYSICAL_MM,
             content = CarPlayClusterDisplay.Content.INSTRUMENTS,
-            zoomSteps = zoomSteps,
         )
     }
 }

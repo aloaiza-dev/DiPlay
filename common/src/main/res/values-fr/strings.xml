@@ -1144,9 +1144,6 @@
     <string name="settings_xpeng_title">XPeng</string>
     <string name="settings_xpeng_map_window">Fenêtre de carte sur le combiné XPeng (expérimental)</string>
     <string name="settings_xpeng_map_window_description">Affiche la carte de navigation de l’iPhone dans l’emplacement de carte gauche du combiné, uniquement pendant le guidage étape par étape, avec les bords adoucis de la carte d’origine. Nécessite un autoradio XPeng compatible. Certaines apps de navigation peuvent ne pas fournir cette vidéo. Démarre et s’arrête immédiatement. Testez la position à l’arrêt.</string>
-    <string name="settings_xpeng_map_zoom">Zoom de la carte sur le combiné XPeng</string>
-    <string name="settings_xpeng_map_zoom_option">%1$d %%</string>
-    <string name="settings_xpeng_map_zoom_description">Agrandit la carte et le repère de la voiture autour du repère. Les bords de la carte sont coupés. S’applique immédiatement. Testez à l’arrêt.</string>
     <string name="settings_cluster_map_zoom_steps">Zoom de la carte à la connexion (crans iPhone)</string>
     <string name="settings_cluster_map_zoom_off">Désactivé</string>
     <string name="settings_cluster_map_zoom_steps_option">+%1$d</string>

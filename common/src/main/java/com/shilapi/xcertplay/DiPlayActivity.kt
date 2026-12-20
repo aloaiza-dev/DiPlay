@@ -7139,11 +7139,7 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
         toggle(card, getString(R.string.settings_xpeng_cluster_guidance),
             getString(R.string.settings_xpeng_cluster_guidance_description),
             BydOutputSettings.xpengCluster(this)) { BydOutputSettings.setXpengCluster(this, it) }
-        if (XpengMapWindow.available(this)) {
-            xpengMapWindowControl(card)
-            // The XPeng map stream also uses this zoom (see CarPlayHostActivity.clusterDisplayConfig).
-            clusterMapZoomStepsControl(card)
-        }
+        if (XpengMapWindow.available(this)) xpengMapWindowControl(card)
     }
 
     private fun clusterMapZoomStepsControl(card: LinearLayout) {
@@ -7163,13 +7159,6 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
             getString(R.string.settings_xpeng_map_window_description), XpengMapWindow.enabled(this)) {
             XpengMapWindow.saveEnabled(this, it)
         }
-        val zooms = XpengMapWindow.ZOOM_PERCENTS
-        choice(card, getString(R.string.settings_xpeng_map_zoom),
-            zooms.map { getString(R.string.settings_xpeng_map_zoom_option, it) },
-            zooms.indexOf(XpengMapWindow.zoomPercent(this)).coerceAtLeast(0), reconnects = false) {
-            XpengMapWindow.saveZoomPercent(this, zooms[it])
-        }
-        card.addView(label(getString(R.string.settings_xpeng_map_zoom_description), 14, MUTED))
     }
 
     private fun reconnectingToggle(parent: LinearLayout, title: String, description: String,

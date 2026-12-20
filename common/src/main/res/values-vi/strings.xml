@@ -1150,9 +1150,6 @@
     <string name="settings_xpeng_title">XPeng</string>
     <string name="settings_xpeng_map_window">Cửa sổ bản đồ trên cụm đồng hồ XPeng (thử nghiệm)</string>
     <string name="settings_xpeng_map_window_description">Hiển thị thẻ bản đồ của iPhone ở vị trí thẻ bên trái của cụm đồng hồ, chỉ khi đang dẫn đường từng chặng, với viền mềm như thẻ gốc. Cần hệ thống giải trí XPeng được hỗ trợ. Một số ứng dụng dẫn đường có thể không cung cấp video này. Bắt đầu và dừng ngay. Hãy thử vị trí khi đỗ xe.</string>
-    <string name="settings_xpeng_map_zoom">Thu phóng bản đồ trên cụm đồng hồ XPeng</string>
-    <string name="settings_xpeng_map_zoom_option">%1$d %%</string>
-    <string name="settings_xpeng_map_zoom_description">Phóng to bản đồ và biểu tượng xe quanh biểu tượng. Các cạnh bản đồ bị cắt. Áp dụng ngay. Hãy thử khi đỗ xe.</string>
     <string name="settings_cluster_map_zoom_steps">Thu phóng bản đồ khi kết nối (bước iPhone)</string>
     <string name="settings_cluster_map_zoom_off">Tắt</string>
     <string name="settings_cluster_map_zoom_steps_option">+%1$d</string>

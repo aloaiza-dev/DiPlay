@@ -1129,9 +1129,6 @@
     <string name="settings_xpeng_title">XPeng</string>
     <string name="settings_xpeng_map_window">XPeng gösterge panelinde harita penceresi (deneysel)</string>
     <string name="settings_xpeng_map_window_description">iPhone\'un harita kartını, yalnızca adım adım navigasyon sırasında, gösterge panelinin sol kart yuvasında orijinal kartın yumuşak kenarlarıyla gösterir. Desteklenen bir XPeng ana ünitesi gerektirir. Bazı navigasyon uygulamaları bu videoyu sağlamayabilir. Hemen başlar ve durur. Yerleşimi park hâlindeyken test edin.</string>
-    <string name="settings_xpeng_map_zoom">XPeng gösterge panelinde harita yakınlaştırma</string>
-    <string name="settings_xpeng_map_zoom_option">%%%1$d</string>
-    <string name="settings_xpeng_map_zoom_description">Haritayı ve araç işaretini işaretin çevresinde büyütür. Haritanın kenarları kesilir. Hemen uygulanır. Park hâlindeyken test edin.</string>
     <string name="settings_cluster_map_zoom_steps">Bağlantıda harita yakınlaştırma (iPhone adımları)</string>
     <string name="settings_cluster_map_zoom_off">Kapalı</string>
     <string name="settings_cluster_map_zoom_steps_option">+%1$d</string>

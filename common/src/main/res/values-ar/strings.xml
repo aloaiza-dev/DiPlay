@@ -1099,9 +1099,6 @@
     <string name="settings_xpeng_title">XPeng</string>
     <string name="settings_xpeng_map_window">نافذة الخريطة في لوحة XPeng (تجريبي)</string>
     <string name="settings_xpeng_map_window_description">تعرض بطاقة خريطة iPhone في موضع البطاقة اليسرى من اللوحة أثناء الملاحة خطوة بخطوة فقط، بحواف متدرجة مثل البطاقة الأصلية. تتطلب وحدة XPeng متوافقة. قد لا توفر بعض التطبيقات هذا الفيديو. يبدأ ويتوقف فورًا. اختبر الموضع أثناء الوقوف.</string>
-    <string name="settings_xpeng_map_zoom">تكبير الخريطة في لوحة XPeng</string>
-    <string name="settings_xpeng_map_zoom_option">%1$d %%</string>
-    <string name="settings_xpeng_map_zoom_description">يكبّر الخريطة وعلامة السيارة حول العلامة. تُقص حواف الخريطة. يُطبَّق فورًا. جرّبه والسيارة متوقفة.</string>
     <string name="settings_cluster_map_zoom_steps">تكبير الخريطة عند الاتصال (خطوات iPhone)</string>
     <string name="settings_cluster_map_zoom_off">إيقاف</string>
     <string name="settings_cluster_map_zoom_steps_option">+%1$d</string>

@@ -1152,9 +1152,6 @@
     <string name="settings_xpeng_title">XPeng</string>
     <string name="settings_xpeng_map_window">XPengメーターの地図ウィンドウ（実験的機能）</string>
     <string name="settings_xpeng_map_window_description">iPhoneの地図カードを、ターンバイターンのナビ中のみ、メーター左側のカード枠に純正カードと同じ柔らかい縁で表示します。対応XPeng機器が必要です。映像を提供しないアプリもあります。すぐに開始・停止します。停車中に位置を確認してください。</string>
-    <string name="settings_xpeng_map_zoom">XPengメーターの地図ズーム</string>
-    <string name="settings_xpeng_map_zoom_option">%1$d %%</string>
-    <string name="settings_xpeng_map_zoom_description">マーカーを中心に地図と自車マーカーを拡大します。地図の端は切り取られます。すぐに反映されます。駐車中に確認してください。</string>
     <string name="settings_cluster_map_zoom_steps">接続時の地図ズーム（iPhone のステップ）</string>
     <string name="settings_cluster_map_zoom_off">オフ</string>
     <string name="settings_cluster_map_zoom_steps_option">+%1$d</string>

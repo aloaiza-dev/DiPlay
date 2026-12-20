@@ -41,13 +41,4 @@ class XpengMapWindowTest {
         assertEquals(36, XpengMapWindow.LEFT)
         assertEquals(80, XpengMapWindow.TOP)
     }
-
-    @Test fun zoomDefaultsToNoneAndRejectsUnknownValues() {
-        val app = RuntimeEnvironment.getApplication()
-        assertEquals(100, XpengMapWindow.zoomPercent(app))
-        XpengMapWindow.saveZoomPercent(app, 150)
-        assertEquals(150, XpengMapWindow.zoomPercent(app))
-        XpengMapWindow.saveZoomPercent(app, 333)
-        assertEquals(150, XpengMapWindow.zoomPercent(app))
-    }
 }

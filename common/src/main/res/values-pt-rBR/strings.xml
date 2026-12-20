@@ -1147,9 +1147,6 @@
     <string name="settings_xpeng_title">XPeng</string>
     <string name="settings_xpeng_map_window">Janela de mapa no painel XPeng (experimental)</string>
     <string name="settings_xpeng_map_window_description">Mostra o cartão de mapa do iPhone no espaço do cartão esquerdo do painel, somente durante a navegação passo a passo, com as bordas suaves do cartão original. Requer uma central XPeng compatível. Alguns apps de navegação podem não fornecer este vídeo. Inicia e para na hora. Teste a posição com o carro estacionado.</string>
-    <string name="settings_xpeng_map_zoom">Zoom do mapa no painel XPeng</string>
-    <string name="settings_xpeng_map_zoom_option">%1$d %%</string>
-    <string name="settings_xpeng_map_zoom_description">Amplia o mapa e o marcador do carro em torno do marcador. As bordas do mapa são cortadas. Aplica-se na hora. Teste com o carro estacionado.</string>
     <string name="settings_cluster_map_zoom_steps">Zoom do mapa ao conectar (passos do iPhone)</string>
     <string name="settings_cluster_map_zoom_off">Desativado</string>
     <string name="settings_cluster_map_zoom_steps_option">+%1$d</string>

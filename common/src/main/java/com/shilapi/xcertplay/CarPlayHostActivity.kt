@@ -1767,7 +1767,7 @@ open class CarPlayHostActivity : ComponentActivity() {
         clusterStreamOnDisplay = false
         requestedSmallWindowForStream = null
         // Showing or hiding the XPeng map must not need a new session. The window and showUI/stopUI do that.
-        xpeng.streamConfig(AirPlayPersistence.loadClusterMapZoomSteps(this))?.let {
+        xpeng.streamConfig()?.let {
             clusterStreamOnDisplay = true
             MapMirrors.streamAspect = it.widthPixels.toDouble() / it.heightPixels
             appendLog("XPeng map: requesting alternate map stream ${it.widthPixels}x${it.heightPixels}")
