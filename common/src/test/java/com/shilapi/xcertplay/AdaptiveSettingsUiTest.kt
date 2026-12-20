@@ -1411,7 +1411,7 @@ class AdaptiveSettingsUiTest {
                 destination.contentDescription?.endsWith(" settings") == true &&
                 descendants(destination).filterIsInstance<ImageView>().count() == 1
         }.toList()
-        assertEquals(10, destinations.size)
+        assertEquals(SettingsCategory.entries.size, destinations.size)
         destinations.forEach { destination ->
             assertEquals(1, descendants(destination).filterIsInstance<ImageView>().count())
         }
@@ -1439,6 +1439,33 @@ class AdaptiveSettingsUiTest {
                 it.contentDescription == screen.getString(R.string.settings_open_category, title)
             })
         }
+    }
+
+    // Every grant has one home; the feature switches stay with their features (AGENTS.md).
+    @Test
+    @Config(shadows = [HotspotSearchProbe::class])
+    fun permissionsPageCentralizesEveryGrantInOneCard() {
+        HotspotSearchProbe.workers.clear()
+        HotspotSearchProbe.entered = CountDownLatch(1)
+        val screen = openSettings()
+        descendants(screen.window.decorView)
+            .single { it.contentDescription == screen.getString(R.string.settings_open_category,
+                screen.getString(R.string.settings_permissions)) }
+            .performClick()
+        val labels = texts(screen).map { it.text.toString() }
+        assertTrue(labels.any { it == screen.getString(R.string.settings_write_settings_granted) ||
+            it == screen.getString(R.string.settings_write_settings_missing) })
+        assertTrue(labels.any { it == screen.getString(R.string.center_map_overlay_allowed) ||
+            it == screen.getString(R.string.settings_permission_overlay_missing) })
+        assertTrue(labels.any { it == screen.getString(R.string.usb_auto_confirm_status_on) ||
+            it == screen.getString(R.string.settings_permission_accessibility_missing) })
+        assertTrue(labels.contains(screen.getString(R.string.app_permissions)))
+        assertTrue(labels.contains(screen.getString(R.string.settings_permission_grant_adb)))
+
+        assertTrue(HotspotSearchProbe.entered.await(3, TimeUnit.SECONDS))
+        shadowOf(Looper.getMainLooper()).idle()
+        assertTrue(texts(screen).any { it.text == screen.getString(R.string.adb_access_ready) })
+        assertTrue(texts(screen).none { it.text == screen.getString(R.string.btn_auto_apply_permissions) })
     }
 
     @Test fun headerActionsShareOneHeight() = assertHeaderActionsShareOneHeight()
