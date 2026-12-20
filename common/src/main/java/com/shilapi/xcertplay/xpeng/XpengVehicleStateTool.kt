@@ -5,16 +5,18 @@ import java.io.InputStreamReader
 
 /**
  * Runs under app_process with shell identity (the same privilege CarLog's VHAL probe used) and
- * answers one sample per stdin line: `TS:<0|1>` then `done`. The vendor turn-signal properties are
+ * answers one sample per stdin line: `TS:<0|1> G:<gear>` then `done`. The vendor properties are
  * gated behind CAR_VENDOR_EXTENSION (signature|privileged), which an ordinary app cannot hold but
- * the shell can. Property ids from the verified 2026-10-19 watch session (g9-carlog Props.java).
+ * the shell can. Ids from the verified 2026-10-19 watch session (g9-carlog Props.java): the left
+ * stalk, the hazard switch, and gear (1 D, 2 N, 3 R, 4 P).
  *
- * Only the LEFT signal hides the map: the map window sits over the left card rectangle, so only
- * the left camera can cover it. Hazards light the left lamp too, so they stay in the trigger.
+ * Only the LEFT signal counts: the map window sits over the left card rectangle, so only the left
+ * camera can cover it. Hazards light the left lamp too, so they stay in the trigger.
  */
-object XpengTurnSignalTool {
+object XpengVehicleStateTool {
     private const val TURN_L_SW = 0x21401DEE
     private const val HAZARD_ON = 0x21401DF5
+    private const val GEAR = 0x2140123C
 
     @JvmStatic
     fun main(args: Array<String>) {
@@ -22,8 +24,8 @@ object XpengTurnSignalTool {
         val reader = BufferedReader(InputStreamReader(System.`in`))
         while (true) {
             if (reader.readLine() == null) return
-            val active = readInt(TURN_L_SW) > 0 || readInt(HAZARD_ON) > 0
-            println("TS:" + (if (active) 1 else 0))
+            val blinker = readInt(TURN_L_SW) > 0 || readInt(HAZARD_ON) > 0
+            println("TS:" + (if (blinker) 1 else 0) + " G:" + readInt(GEAR))
             println("done")
             System.out.flush()
         }

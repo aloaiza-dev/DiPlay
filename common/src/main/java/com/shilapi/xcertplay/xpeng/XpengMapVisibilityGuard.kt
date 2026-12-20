@@ -7,25 +7,27 @@ import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 
 /**
- * Blanks the XPeng cluster map window while the turn-signal camera is up, so the overlay never
- * covers the blinker feed. Reads the turn-signal stalk through the [XpengTurnSignalTool] helper
- * over DiPlay's authorized ADB shell, one sample per request on a resident interactive shell.
+ * Keeps the XPeng cluster map card hidden unless it can be shown safely. The card renders only in
+ * Drive or Reverse (a parked or neutral car does not need the map), and it is blanked while the
+ * left turn-signal camera is up plus a short dwell after the stalk releases, so the camera feed is
+ * never covered. Reads the vehicle state through the [XpengVehicleStateTool] helper over DiPlay's
+ * authorized ADB shell, one sample per request on a resident interactive shell.
  *
  * Never asks for ADB approval (background use). The turn signal flick is immediate, so the dwell
- * keeps the window hidden a little after the stalk releases to cover the camera tail.
+ * keeps the card hidden a little after the stalk releases to cover the camera tail.
  */
-class XpengBlinkerGuard(
+class XpengMapVisibilityGuard(
     private val context: Context,
-    private val onBlinkerActive: (Boolean) -> Unit,
+    private val onVisible: (Boolean) -> Unit,
 ) : AutoCloseable {
     private val executor = Executors.newSingleThreadExecutor { runnable ->
-        Thread(runnable, "diplay-xpeng-blinker").apply { isDaemon = true }
+        Thread(runnable, "diplay-xpeng-visibility").apply { isDaemon = true }
     }
     private var adb: LocalAdb? = null
     private var shell: LocalAdb.InteractiveShell? = null
     private var running = false
-    private var lastHidden = false
-    private var hiddenUntilMs = 0L
+    private var lastVisible = true
+    private var blinkerHiddenUntilMs = 0L
 
     fun start() {
         if (running) return
@@ -42,11 +44,18 @@ class XpengBlinkerGuard(
                 sleepQuietly(RETRY_MS)
                 continue
             }
-            val hidden = XpengBlinkerState.sample(reply == "TS:1", System.currentTimeMillis(), hiddenUntilMs)
-            hiddenUntilMs = hidden.untilMs
-            if (hidden.value != lastHidden) {
-                lastHidden = hidden.value
-                onBlinkerActive(hidden.value)
+            val match = SAMPLE_PATTERN.matchEntire(reply)
+            if (match == null) {
+                sleepQuietly(POLL_MS)
+                continue
+            }
+            val blinker = match.groupValues[1] == "1"
+            val gear = match.groupValues[2].toIntOrNull() ?: 0
+            val state = XpengVisibilityState.sample(blinker, gear, System.currentTimeMillis(), blinkerHiddenUntilMs)
+            blinkerHiddenUntilMs = state.blinkerHiddenUntilMs
+            if (state.visible != lastVisible) {
+                lastVisible = state.visible
+                onVisible(state.visible)
             }
             sleepQuietly(POLL_MS)
         }
@@ -68,7 +77,7 @@ class XpengBlinkerGuard(
         }
         val apk = context.packageCodePath
         val command = "CLASSPATH=$apk app_process /system/bin " +
-            "${XpengTurnSignalTool::class.java.name} --stdin"
+            "${XpengVehicleStateTool::class.java.name} --stdin"
         val opened = client.openShell(command) ?: run { closeTransport(); return null }
         shell = opened
         return opened
@@ -97,6 +106,7 @@ class XpengBlinkerGuard(
     }
 
     companion object {
+        private val SAMPLE_PATTERN = Regex("TS:([01]) G:(\\d+)")
         // The camera appears the instant the stalk moves; the resident helper makes each sample
         // cheap, so poll tightly to keep the overlay from covering the first camera frame.
         private const val POLL_MS = 150L
@@ -105,19 +115,21 @@ class XpengBlinkerGuard(
     }
 }
 
-/**
- * Dwell state: hidden while the signal is active and for [dwellMillis] after it clears. Kept pure
- * for tests; [untilMs] is the epoch time until which the window must stay hidden.
- */
-data class XpengBlinkerHidden(val value: Boolean, val untilMs: Long)
+/** Visibility state: [visible] is false while the card must stay hidden; [blinkerHiddenUntilMs]
+ * carries the dwell across polls. Kept pure for tests. */
+data class XpengVisibility(val visible: Boolean, val blinkerHiddenUntilMs: Long)
 
-object XpengBlinkerState {
+object XpengVisibilityState {
     // Measured on the car: the camera feed outlasts the stalk release by more than a second,
     // so the dwell covers the retraction tail instead of letting the map pop back over it.
     const val dwellMillis = 2_500L
+    private const val GEAR_DRIVE = 1
+    private const val GEAR_REVERSE = 3
 
-    fun sample(active: Boolean, nowMs: Long, hiddenUntilMs: Long): XpengBlinkerHidden {
-        val until = if (active) nowMs + dwellMillis else hiddenUntilMs
-        return XpengBlinkerHidden(nowMs < until, until)
+    fun sample(blinkerActive: Boolean, gear: Int, nowMs: Long, blinkerHiddenUntilMs: Long): XpengVisibility {
+        val until = if (blinkerActive) nowMs + dwellMillis else blinkerHiddenUntilMs
+        val blinkerHidden = nowMs < until
+        val gearOk = gear == GEAR_DRIVE || gear == GEAR_REVERSE
+        return XpengVisibility(gearOk && !blinkerHidden, until)
     }
 }

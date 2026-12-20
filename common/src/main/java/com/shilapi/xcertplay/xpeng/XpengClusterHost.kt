@@ -20,7 +20,7 @@ internal class XpengClusterHost(
     private val log: (String) -> Unit,
 ) {
     private var window: XpengMapWindow? = null
-    private var blinkerGuard: XpengBlinkerGuard? = null
+    private var visibilityGuard: XpengMapVisibilityGuard? = null
     private var navigationActive = false
 
     val available: Boolean get() = XpengMapWindow.available(activity)
@@ -49,7 +49,7 @@ internal class XpengClusterHost(
         }
         window?.close()
         window = null
-        stopBlinkerGuard()
+        stopVisibilityGuard()
     }
 
     /** Always asked for on XPeng: the iPhone creates its second display only when the session starts. */
@@ -69,7 +69,7 @@ internal class XpengClusterHost(
                     log(message)
                     updateShown()
                 }.also { it.show() }
-                startBlinkerGuard()
+                startVisibilityGuard()
             } catch (error: RuntimeException) {
                 log("XPeng map: window unavailable ${error.javaClass.simpleName}")
             }
@@ -79,18 +79,19 @@ internal class XpengClusterHost(
     }
 
     // The map overlay sits above the OEM steering-assist camera layer, so it is blanked while the
-    // turn-signal camera is up and for a short dwell after, mirroring the verified VHAL turn-signal
-    // read (CAR_VENDOR_EXTENSION is shell-only; the guard uses DiPlay's authorized ADB).
-    private fun startBlinkerGuard() {
-        if (blinkerGuard != null) return
-        blinkerGuard = XpengBlinkerGuard(activity) { active ->
-            activity.runOnUiThread { window?.setBlinkerActive(active) }
+    // turn-signal camera is up and for a short dwell after, and hidden outside Drive/Reverse,
+    // mirroring the verified VHAL reads (CAR_VENDOR_EXTENSION is shell-only; the guard uses
+    // DiPlay's authorized ADB).
+    private fun startVisibilityGuard() {
+        if (visibilityGuard != null) return
+        visibilityGuard = XpengMapVisibilityGuard(activity) { visible ->
+            activity.runOnUiThread { window?.setCardVisible(visible) }
         }.also { it.start() }
     }
 
-    private fun stopBlinkerGuard() {
-        blinkerGuard?.close()
-        blinkerGuard = null
+    private fun stopVisibilityGuard() {
+        visibilityGuard?.close()
+        visibilityGuard = null
     }
 
     // Hidden outside turn-by-turn, not closed: closing releases the decoder (see onClusterSurface).
@@ -101,7 +102,7 @@ internal class XpengClusterHost(
     fun closeWindow() {
         window?.close()
         window = null
-        stopBlinkerGuard()
+        stopVisibilityGuard()
     }
 
     fun onSessionStarted(navigationActive: Boolean) {

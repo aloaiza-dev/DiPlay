@@ -83,9 +83,9 @@ internal class XpengMapWindow(context: Context, private val onSurface: (Surface?
         if (!value) receivedFrame = false
     }
 
-    /** Hides the whole overlay while the OEM turn-signal camera is up; the map stays warm underneath. */
-    fun setBlinkerActive(active: Boolean) {
-        root.visibility = if (active) View.INVISIBLE else View.VISIBLE
+    /** Hides the whole overlay unless the card may be shown (parked, or the turn-signal camera is up); the map stays warm underneath. */
+    fun setCardVisible(visible: Boolean) {
+        root.visibility = if (visible) View.VISIBLE else View.INVISIBLE
     }
 
     private fun releaseSurface() {
