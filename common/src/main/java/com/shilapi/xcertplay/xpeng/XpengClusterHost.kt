@@ -20,6 +20,7 @@ internal class XpengClusterHost(
     private val log: (String) -> Unit,
 ) {
     private var window: XpengMapWindow? = null
+    private var blinkerGuard: XpengBlinkerGuard? = null
     private var navigationActive = false
 
     val available: Boolean get() = XpengMapWindow.available(activity)
@@ -47,6 +48,8 @@ internal class XpengClusterHost(
             prefs(XpengMapWindow.PREFS).unregisterOnSharedPreferenceChangeListener(settingsListener)
         }
         window?.close()
+        window = null
+        stopBlinkerGuard()
     }
 
     /** Always asked for on XPeng: the iPhone creates its second display only when the session starts. */
@@ -66,12 +69,28 @@ internal class XpengClusterHost(
                     log(message)
                     updateShown()
                 }.also { it.show() }
+                startBlinkerGuard()
             } catch (error: RuntimeException) {
                 log("XPeng map: window unavailable ${error.javaClass.simpleName}")
             }
         }
         setStreamActive(altStreamActive)
         return true
+    }
+
+    // The map overlay sits above the OEM steering-assist camera layer, so it is blanked while the
+    // turn-signal camera is up and for a short dwell after, mirroring the verified VHAL turn-signal
+    // read (CAR_VENDOR_EXTENSION is shell-only; the guard uses DiPlay's authorized ADB).
+    private fun startBlinkerGuard() {
+        if (blinkerGuard != null) return
+        blinkerGuard = XpengBlinkerGuard(activity) { active ->
+            activity.runOnUiThread { window?.setBlinkerActive(active) }
+        }.also { it.start() }
+    }
+
+    private fun stopBlinkerGuard() {
+        blinkerGuard?.close()
+        blinkerGuard = null
     }
 
     // Hidden outside turn-by-turn, not closed: closing releases the decoder (see onClusterSurface).
@@ -82,6 +101,7 @@ internal class XpengClusterHost(
     fun closeWindow() {
         window?.close()
         window = null
+        stopBlinkerGuard()
     }
 
     fun onSessionStarted(navigationActive: Boolean) {
