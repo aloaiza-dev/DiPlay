@@ -97,7 +97,9 @@ class XpengBlinkerGuard(
     }
 
     companion object {
-        private const val POLL_MS = 400L
+        // The camera appears the instant the stalk moves; the resident helper makes each sample
+        // cheap, so poll tightly to keep the overlay from covering the first camera frame.
+        private const val POLL_MS = 150L
         private const val SAMPLE_TIMEOUT_MS = 2_000
         private const val RETRY_MS = 2_000L
     }
@@ -110,7 +112,9 @@ class XpengBlinkerGuard(
 data class XpengBlinkerHidden(val value: Boolean, val untilMs: Long)
 
 object XpengBlinkerState {
-    const val dwellMillis = 1_200L
+    // Measured on the car: the camera feed outlasts the stalk release by more than a second,
+    // so the dwell covers the retraction tail instead of letting the map pop back over it.
+    const val dwellMillis = 2_500L
 
     fun sample(active: Boolean, nowMs: Long, hiddenUntilMs: Long): XpengBlinkerHidden {
         val until = if (active) nowMs + dwellMillis else hiddenUntilMs
