@@ -66,7 +66,8 @@ android {
         create("xpeng") {
             dimension = "vendor"
             applicationIdSuffix = ".xpeng"
-            versionNameSuffix = xpengBuildCommit.map { "-xpeng.$it" }.get()
+            // UpdateVersion reads the build number; keep the order.
+            versionNameSuffix = xpengBuildCommit.map { "-xpeng.${defaultConfig.versionCode}.$it" }.get()
             signingConfig = signingConfigs.getByName("xpeng")
         }
     }

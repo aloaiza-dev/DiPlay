@@ -1,5 +1,6 @@
 package com.shilapi.xcertplay.update
 
+import com.shilapi.xcertplay.host.BuildConfig
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.IOException
@@ -10,7 +11,7 @@ import java.net.URLConnection
 
 internal object UpdateClient {
     internal const val RELEASES_URL =
-        "https://api.github.com/repos/shihabal3amri/DiPlay/releases?per_page=3"
+        "https://api.github.com/repos/${BuildConfig.UPDATE_REPOSITORY}/releases?per_page=3"
     private const val CONNECT_TIMEOUT_MILLIS = 10_000
     private const val READ_TIMEOUT_MILLIS = 30_000
     // Far above the release APKs (under 20 MB at v0.2.21). It stops a body that never ends.

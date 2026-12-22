@@ -80,6 +80,18 @@ The script expects:
 
 Output APK: `mobile/build/outputs/apk/xpeng/release/mobile-xpeng-release.apk`.
 
+## Publishing an update
+
+The xpeng flavor reads updates from the releases of `aloaiza-dev/DiPlay` (`UPDATE_REPOSITORY`
+in `common/build.gradle.kts`). A release there is public and contains the `offline-mfi` identity,
+so an agent MUST publish only when the owner asks for it.
+
+1. Raise `versionCode` in `mobile/build.gradle.kts`. Installed apps see an update only when the
+   upstream version or this number is higher.
+2. Commit, run the checks, and push `xpeng` to `origin`.
+3. Run `scripts/xpeng-publish.sh <notes.md>`. It builds, verifies and publishes
+   `v<version>-xpeng.<versionCode>`. The app shows the first paragraph of the notes.
+
 ## Tests / CI for this branch
 
 Both flavors must stay green. Run, per flavor:

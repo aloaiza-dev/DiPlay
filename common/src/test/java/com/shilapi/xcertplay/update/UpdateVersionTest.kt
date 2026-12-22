@@ -44,7 +44,18 @@ class UpdateVersionTest {
         assertFalse(UpdateVersion.isNewer("public-preview", "psa.2"))
     }
 
-@Test
+    @Test
+    fun xpengBuildsOfOneUpstreamVersionCompareByBuildNumber() {
+        assertTrue(UpdateVersion.isNewer("v0.2.23-xpeng.48", "0.2.23-xpeng.47.a0b76a23"))
+        assertFalse(UpdateVersion.isNewer("v0.2.23-xpeng.47", "0.2.23-xpeng.47.a0b76a23"))
+        assertFalse(UpdateVersion.isNewer("v0.2.23-xpeng.46", "0.2.23-xpeng.47.a0b76a23"))
+        assertFalse(UpdateVersion.isNewer("v0.2.22-xpeng.99", "0.2.23-xpeng.47.a0b76a23"))
+        assertTrue(UpdateVersion.isNewer("v0.2.24-xpeng.48", "0.2.23-xpeng.47.a0b76a23"))
+        // Builds before the number was added name only their commit, which can be all digits.
+        assertTrue(UpdateVersion.isNewer("v0.2.23-xpeng.47", "0.2.23-xpeng.12345678"))
+    }
+
+    @Test
     fun overflowingNumericFieldsAreTreatedAsUnparseable() {
         assertNull(UpdateVersion.parse("v99999999999999999999.0.0"))
         assertFalse(UpdateVersion.isNewer("v99999999999999999999.0.0", "0.2.22"))

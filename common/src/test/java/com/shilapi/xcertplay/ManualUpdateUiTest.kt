@@ -408,6 +408,7 @@ class ManualUpdateUiTest {
             val controller = Robolectric.buildActivity(DiPlayActivity::class.java).setup()
             val activity = controller.get()
             activity.latestReleaseSupplier = { served }
+            activity.updateApkCheck = {}
             openAboutCategory(activity)
             assertTrue(shows(activity, activity.getString(R.string.update_latest_version, "v98.0.0")))
             button(activity, R.string.update_download).performClick()
@@ -539,6 +540,7 @@ class ManualUpdateUiTest {
             val controller = Robolectric.buildActivity(DiPlayActivity::class.java).setup()
             val activity = controller.get()
             activity.latestReleaseSupplier = { served }
+            activity.updateApkCheck = {}
             openAboutCategory(activity)
 
             button(activity, R.string.update_download).performClick()
@@ -552,6 +554,21 @@ class ManualUpdateUiTest {
         }
     }
 
+    @Test fun aDownloadThatIsNotThisAppIsRefusedAfterItsChecksum() = serveUpdate { served ->
+        UpdateAvailability.save(application, served)
+        val controller = Robolectric.buildActivity(DiPlayActivity::class.java).setup()
+        val activity = controller.get()
+        activity.latestReleaseSupplier = { served }
+        openAboutCategory(activity)
+
+        button(activity, R.string.update_download).performClick()
+        waitForUpdateThreads()
+
+        assertEquals("FAILED", stage(activity))
+        assertNull(ReflectionHelpers.getField<File?>(activity, "updateFile"))
+        controller.pause().stop().destroy()
+    }
+
     @Test fun aDownloadThatACheckReplacedDoesNotMoveTheRowWhenItEnds() {
         val requested = CountDownLatch(1)
         val deliver = CountDownLatch(1)
@@ -560,6 +577,7 @@ class ManualUpdateUiTest {
             val controller = Robolectric.buildActivity(DiPlayActivity::class.java).setup()
             val activity = controller.get()
             activity.latestReleaseSupplier = { served }
+            activity.updateApkCheck = {}
             openAboutCategory(activity)
             button(activity, R.string.update_download).performClick()
             assertTrue(requested.await(10, TimeUnit.SECONDS))

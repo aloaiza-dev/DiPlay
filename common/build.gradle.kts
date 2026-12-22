@@ -24,12 +24,14 @@ android {
             buildConfigField("String", "DEFAULT_CAR_BRAND", "\"default\"")
             buildConfigField("String", "DEFAULT_OEM_LABEL", "\"BYD\"")
             buildConfigField("boolean", "DEFAULT_SPLIT_SCREEN", "false")
+            buildConfigField("String", "UPDATE_REPOSITORY", "\"shihabal3amri/DiPlay\"")
         }
         create("xpeng") {
             dimension = "vendor"
             buildConfigField("String", "DEFAULT_CAR_BRAND", "\"xpeng\"")
             buildConfigField("String", "DEFAULT_OEM_LABEL", "\"XPeng\"")
             buildConfigField("boolean", "DEFAULT_SPLIT_SCREEN", "true")
+            buildConfigField("String", "UPDATE_REPOSITORY", "\"aloaiza-dev/DiPlay\"")
         }
     }
 

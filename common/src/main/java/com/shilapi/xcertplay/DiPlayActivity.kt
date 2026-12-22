@@ -108,6 +108,7 @@ import com.shilapi.xcertplay.transport.EvChargingConnectors
 import com.shilapi.xcertplay.update.BackgroundUpdateScheduler
 import com.shilapi.xcertplay.update.NoNewerReleaseException
 import com.shilapi.xcertplay.update.UpdateApkExport
+import com.shilapi.xcertplay.update.UpdateApkIdentity
 import com.shilapi.xcertplay.update.UpdateAvailability
 import com.shilapi.xcertplay.update.UpdateCatalog
 import com.shilapi.xcertplay.update.UpdateChecksums
@@ -3211,6 +3212,9 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
 
     private fun latestRelease(): UpdateRelease? = latestReleaseSupplier()
 
+    /** Throws when the download is not this app; tests replace it because they serve no real APK. */
+    @Volatile internal var updateApkCheck: (File) -> Unit = { UpdateApkIdentity.requireSameApp(applicationContext, it) }
+
     private fun openAvailableUpdate(release: UpdateRelease) {
         updateRelease = release
         updateMessage = null
@@ -3338,6 +3342,7 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
                 if (!UpdateChecksums.matches(expected, release.apkName, actual)) {
                     throw IOException("Checksum mismatch for ${release.apkName}")
                 }
+                updateApkCheck(apkFile)
                 apkFile
             }.onFailure { directory.deleteRecursively() }
             val saved = outcome.getOrNull()?.let { UpdateApkExport.copy(applicationContext, it) }
