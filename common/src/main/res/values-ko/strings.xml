@@ -1156,6 +1156,8 @@
     <string name="settings_lyrics_blur_description">가사 뒤의 CarPlay 화면을 흐리게 하여 유리가 그 색을 띠게 합니다. 프로세서 시간을 조금 사용하며, 헤드 유닛이 너무 느리면 스스로 꺼집니다.</string>
     <string name="settings_lyrics_switch_hint">차량 화면의 캡슐을 두 번 탭하면 사이드 패널이 열립니다. 패널에서 캡슐 아이콘을 탭하면 돌아갑니다. 둘 다 차량이 정지해 있을 때만 동작합니다.</string>
     <string name="settings_xpeng_title">XPeng</string>
+    <string name="settings_xpeng_full_screen">CarPlay를 전체 화면으로 열기 (실험 기능)</string>
+    <string name="settings_xpeng_full_screen_description">DiPlay가 CarPlay를 열 때마다 XPeng 시스템에 전체 화면을 요청합니다. 이후 CarPlay를 분할 화면으로 옮길 수 있습니다. 다음에 CarPlay를 열 때 적용됩니다.</string>
     <string name="settings_xpeng_map_window">XPeng 계기판 지도 창 (실험 기능)</string>
     <string name="settings_xpeng_map_window_description">턴바이턴 내비게이션 중에만 iPhone 지도 카드를 계기판 왼쪽 카드 자리에 순정 카드와 같은 부드러운 가장자리로 표시합니다. 지원되는 XPeng 헤드 유닛이 필요합니다. 일부 내비게이션 앱은 이 영상을 제공하지 않을 수 있습니다. 즉시 시작하고 멈춥니다. 주차 중에 위치를 테스트하세요.</string>
     <string name="settings_cluster_map_zoom_steps">연결 시 지도 확대 (iPhone 단계)</string>

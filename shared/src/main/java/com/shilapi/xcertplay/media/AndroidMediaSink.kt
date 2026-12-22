@@ -506,6 +506,9 @@ class AndroidMediaSink(
     /** Running totals of the main screen's decoder for a live FPS counter; null while it has none. */
     fun liveVideoCounters(): LiveVideoCounters? = videoDecoders[MAIN_SCREEN_TYPE]?.liveCounters()
 
+    /** Codec configurations of the main video so far. The iPhone sends a burst of them while CarPlay changes size. */
+    val mainVideoConfigs = java.util.concurrent.atomic.AtomicLong()
+
     fun refreshPicture(type: Int) {
         videoDecoders[type]?.refreshPicture()
     }
@@ -555,6 +558,7 @@ class AndroidMediaSink(
     }
 
     override fun onVideoConfig(type: Int, codecData: ByteArray) {
+        if (type == MAIN_SCREEN_TYPE) mainVideoConfigs.incrementAndGet()
         synchronized(videoOwnershipLock) {
             if (videoClosed) return
             val codec = pendingVideoCodec[type] ?: VideoCodec.H264

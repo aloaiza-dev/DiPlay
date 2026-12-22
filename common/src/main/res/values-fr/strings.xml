@@ -1172,6 +1172,8 @@
     <string name="lyrics_paused">Paroles en pause · touchez pour reprendre</string>
     <string name="lyrics_notice_failed">♪ Impossible de charger les paroles</string>
     <string name="settings_xpeng_title">XPeng</string>
+    <string name="settings_xpeng_full_screen">Ouvrir CarPlay en plein écran (expérimental)</string>
+    <string name="settings_xpeng_full_screen_description">Demande tout l’écran au système XPeng chaque fois que DiPlay ouvre CarPlay. Vous pouvez ensuite passer CarPlay en écran partagé. S’applique à la prochaine ouverture de CarPlay.</string>
     <string name="settings_xpeng_map_window">Fenêtre de carte sur le combiné XPeng (expérimental)</string>
     <string name="settings_xpeng_map_window_description">Affiche la carte de navigation de l’iPhone dans l’emplacement de carte gauche du combiné, uniquement pendant le guidage étape par étape, avec les bords adoucis de la carte d’origine. Nécessite un autoradio XPeng compatible. Certaines apps de navigation peuvent ne pas fournir cette vidéo. Démarre et s’arrête immédiatement. Testez la position à l’arrêt.</string>
     <string name="settings_cluster_map_zoom_steps">Zoom de la carte à la connexion (crans iPhone)</string>

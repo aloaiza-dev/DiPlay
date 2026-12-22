@@ -1085,6 +1085,8 @@
     <string name="settings_lyrics_blur_description">Розмиває зображення CarPlay за текстом, і скло набуває його кольорів. Трохи навантажує процесор і вимикається сама, якщо головний пристрій надто повільний.</string>
     <string name="settings_lyrics_switch_hint">Двічі торкніться плашки на екрані автомобіля, щоб відкрити бічну панель. На панелі торкніться значка плашки, щоб повернутися. Обидві дії працюють лише на нерухомому автомобілі.</string>
     <string name="settings_xpeng_title">XPeng</string>
+    <string name="settings_xpeng_full_screen">Відкривати CarPlay на весь екран (експериментально)</string>
+    <string name="settings_xpeng_full_screen_description">Запитує в системи XPeng увесь екран щоразу, коли DiPlay відкриває CarPlay. Після цього CarPlay можна перевести в розділений екран. Застосовується під час наступного відкриття CarPlay.</string>
     <string name="settings_xpeng_map_window">Вікно карти на панелі XPeng (експериментально)</string>
     <string name="settings_xpeng_map_window_description">Показує картку карти iPhone у лівому слоті карток панелі, лише під час покрокової навігації, з м’якими краями штатної картки. Потрібен сумісний пристрій XPeng. Деякі програми не передають це відео. Вмикається і вимикається одразу. Перевіряйте положення на стоянці.</string>
     <string name="settings_cluster_map_zoom_steps">Масштаб карти під час підключення (кроки iPhone)</string>

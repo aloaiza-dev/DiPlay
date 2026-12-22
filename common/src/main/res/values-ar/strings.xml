@@ -1118,6 +1118,8 @@
     <string name="settings_lyrics_blur_description">يطمس صورة CarPlay خلف الكلمات ليأخذ الزجاج ألوانها. يستهلك قليلًا من المعالج ويتوقف تلقائيًا إذا كانت وحدة القيادة بطيئة.</string>
     <string name="settings_lyrics_switch_hint">انقر مرتين على الشريط العلوي في شاشة السيارة لفتح اللوحة الجانبية. وعلى اللوحة، انقر أيقونة الشريط للعودة. يعمل الاثنان فقط والسيارة متوقفة.</string>
     <string name="settings_xpeng_title">XPeng</string>
+    <string name="settings_xpeng_full_screen">فتح CarPlay بملء الشاشة (تجريبي)</string>
+    <string name="settings_xpeng_full_screen_description">يطلب من نظام XPeng الشاشة كاملة في كل مرة يفتح فيها DiPlay شاشة CarPlay. يمكنك بعد ذلك نقل CarPlay إلى الشاشة المقسومة. يُطبَّق عند فتح CarPlay في المرة القادمة.</string>
     <string name="settings_xpeng_map_window">نافذة الخريطة في لوحة XPeng (تجريبي)</string>
     <string name="settings_xpeng_map_window_description">تعرض بطاقة خريطة iPhone في موضع البطاقة اليسرى من اللوحة أثناء الملاحة خطوة بخطوة فقط، بحواف متدرجة مثل البطاقة الأصلية. تتطلب وحدة XPeng متوافقة. قد لا توفر بعض التطبيقات هذا الفيديو. يبدأ ويتوقف فورًا. اختبر الموضع أثناء الوقوف.</string>
     <string name="settings_cluster_map_zoom_steps">تكبير الخريطة عند الاتصال (خطوات iPhone)</string>

@@ -1148,6 +1148,8 @@
     <string name="settings_lyrics_blur_description">Sözlerin arkasındaki CarPlay görüntüsünü bulanıklaştırır; böylece cam onun renklerini alır. Biraz işlemci süresi kullanır ve ana ünite çok yavaşsa kendini kapatır.</string>
     <string name="settings_lyrics_switch_hint">Yan paneli açmak için aracın ekranındaki kapsüle iki kez dokunun. Panelde geri dönmek için kapsül simgesine dokunun. İkisi de yalnızca araç dururken çalışır.</string>
     <string name="settings_xpeng_title">XPeng</string>
+    <string name="settings_xpeng_full_screen">CarPlay\'i tam ekran aç (deneysel)</string>
+    <string name="settings_xpeng_full_screen_description">DiPlay CarPlay\'i her açtığında XPeng sisteminden tüm ekranı ister. Sonrasında CarPlay\'i bölünmüş ekrana taşıyabilirsiniz. CarPlay bir sonraki açılışında uygulanır.</string>
     <string name="settings_xpeng_map_window">XPeng gösterge panelinde harita penceresi (deneysel)</string>
     <string name="settings_xpeng_map_window_description">iPhone\'un harita kartını, yalnızca adım adım navigasyon sırasında, gösterge panelinin sol kart yuvasında orijinal kartın yumuşak kenarlarıyla gösterir. Desteklenen bir XPeng ana ünitesi gerektirir. Bazı navigasyon uygulamaları bu videoyu sağlamayabilir. Hemen başlar ve durur. Yerleşimi park hâlindeyken test edin.</string>
     <string name="settings_cluster_map_zoom_steps">Bağlantıda harita yakınlaştırma (iPhone adımları)</string>

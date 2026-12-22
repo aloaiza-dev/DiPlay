@@ -1166,6 +1166,8 @@
     <string name="settings_lyrics_blur_description">Desfoca a imagem do CarPlay atrás das letras, para que o vidro assuma suas cores. Usa um pouco do processador e se desativa sozinho se a central for lenta demais.</string>
     <string name="settings_lyrics_switch_hint">Toque duas vezes na cápsula na tela do carro para abrir o painel lateral. No painel, toque no ícone da cápsula para voltar. Ambos só funcionam com o carro parado.</string>
     <string name="settings_xpeng_title">XPeng</string>
+    <string name="settings_xpeng_full_screen">Abrir o CarPlay em tela cheia (experimental)</string>
+    <string name="settings_xpeng_full_screen_description">Pede a tela inteira ao sistema XPeng sempre que o DiPlay abre o CarPlay. Depois, você ainda pode passar o CarPlay para a tela dividida. Vale na próxima vez que o CarPlay abrir.</string>
     <string name="settings_xpeng_map_window">Janela de mapa no painel XPeng (experimental)</string>
     <string name="settings_xpeng_map_window_description">Mostra o cartão de mapa do iPhone no espaço do cartão esquerdo do painel, somente durante a navegação passo a passo, com as bordas suaves do cartão original. Requer uma central XPeng compatível. Alguns apps de navegação podem não fornecer este vídeo. Inicia e para na hora. Teste a posição com o carro estacionado.</string>
     <string name="settings_cluster_map_zoom_steps">Zoom do mapa ao conectar (passos do iPhone)</string>

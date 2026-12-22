@@ -1157,6 +1157,8 @@
     <string name="settings_xpeng_cluster_guidance">Guida nel quadro strumenti XPeng (sperimentale)</string>
     <string name="settings_xpeng_cluster_guidance_description">Mostra le frecce di svolta di CarPlay, la distanza dalla svolta, i nomi delle strade e distanza, tempo e arrivo residui del percorso nella barra di navigazione del quadro strumenti XPeng. Provato su una sola auto; disattivalo se il quadro strumenti si comporta in modo anomalo.</string>
     <string name="settings_xpeng_title">XPeng</string>
+    <string name="settings_xpeng_full_screen">Apri CarPlay a schermo intero (sperimentale)</string>
+    <string name="settings_xpeng_full_screen_description">Chiede al sistema XPeng tutto lo schermo ogni volta che DiPlay apre CarPlay. Dopo puoi comunque spostare CarPlay nello schermo diviso. Si applica alla prossima apertura di CarPlay.</string>
     <string name="settings_xpeng_map_window">Finestra mappa nel quadro strumenti XPeng (sperimentale)</string>
     <string name="settings_xpeng_map_window_description">Mostra la scheda mappa dell’iPhone nello spazio della scheda sinistra del quadro strumenti, solo durante la navigazione passo passo, con i bordi sfumati della scheda originale. Richiede una head unit XPeng compatibile. Alcune app di navigazione potrebbero non fornire questo video. Si avvia e si ferma subito. Verifica la posizione a veicolo fermo.</string>
     <string name="settings_cluster_map_zoom_steps">Zoom della mappa alla connessione (passi dell’iPhone)</string>

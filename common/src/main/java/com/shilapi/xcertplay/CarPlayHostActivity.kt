@@ -154,6 +154,8 @@ import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.math.roundToInt
 import com.shilapi.xcertplay.xpeng.XpengClusterHost
+import com.shilapi.xcertplay.xpeng.XpengFullScreen
+import com.shilapi.xcertplay.xpeng.XpengResizeCover
 
 /**
  * Full-screen CarPlay host. It renders decoded video through a [TextureView], forwards touch to
@@ -635,6 +637,7 @@ open class CarPlayHostActivity : ComponentActivity() {
     private var pendingViewAreas: CarPlayViewAreas? = null
     // The still frame over a view-area switch (opt-in display transitions).
     private var resizeBridge: SplitResizeBridge? = null
+    private var xpengResizeCover: XpengResizeCover? = null
     /**
      * The opt-in display transitions (Advanced → Display) as the running session read them: the waiting
      * screen until the first frame, the remembered split sizes and the still frame over a window change.
@@ -1367,6 +1370,7 @@ open class CarPlayHostActivity : ComponentActivity() {
     override fun onStart() {
         super.onStart()
         isActivityStarted = true
+        xpengResizeCover?.onScreenStarted()
         // CarPlay came on screen, new or reused (a USB attach brings back the open screen): a question
         // covered earlier in DiPlay must not start wireless later.
         StartupPhonePicker.coveredAutomaticQuestion = false
@@ -2181,6 +2185,7 @@ open class CarPlayHostActivity : ComponentActivity() {
         closePicturePanel()
         // The controller, USB/iAP2 link, and VPN attachment intentionally outlive the UI.
         isActivityStarted = false
+        xpengResizeCover?.onScreenStopped()
         logThemeState(ThemeModeDiagnostics.Source.STOP, resources.configuration)
         if (!xpeng.windowOpen) mainHandler.removeCallbacks(pollConfiguration)
         super.onStop()
@@ -2374,6 +2379,7 @@ open class CarPlayHostActivity : ComponentActivity() {
         root.addView(projectionWaiting, FrameLayout.LayoutParams(-1, -1))
         // 只在有效本地快照存在时启用分屏衔接。
         resizeBridge = SplitResizeBridge(this).also { root.addView(it, FrameLayout.LayoutParams(-1, -1)) }
+        xpengResizeCover = XpengResizeCover(this).also { root.addView(it, FrameLayout.LayoutParams(-1, -1)) }
         blackCornerOverlay = CarPlayBlackCornerOverlay(this).also { overlay ->
             overlay.radiusDp = localCornerRadius()
             root.addView(overlay, FrameLayout.LayoutParams(-1, -1))
@@ -6640,6 +6646,13 @@ open class CarPlayHostActivity : ComponentActivity() {
             if (changed && displayTransitions) {
                 showSplitResizeBridge()
             }
+            if (changed && areas.kindOf(target) == CarPlayViewAreas.Kind.FULL_SCREEN && XpengFullScreen.active(this)) {
+                releaseCarPlayTouches()
+                resizeTouchSuppressed = true
+                xpengResizeCover?.show(WaitingScreenColors.of(appNight).background,
+                    configs = { sink?.mainVideoConfigs?.get() ?: 0L },
+                    rendered = { sink?.liveVideoCounters()?.rendered ?: 0L })
+            }
             areas.use(target)
         }
         videoView?.let { updateVideoLayout(it.width, it.height) }
@@ -7475,7 +7488,7 @@ open class CarPlayHostActivity : ComponentActivity() {
         // 快照期间暂停 CarPlay 触摸，设置入口保持可用。
         // Settings gestures above remain available. Resume CarPlay only with a fresh DOWN,
         // so a finger held across the cover cannot send a release without its matching press.
-        val resizing = resizeBridge?.visibility == View.VISIBLE
+        val resizing = resizeBridge?.visibility == View.VISIBLE || xpengResizeCover?.covering == true
         if (event.actionMasked == MotionEvent.ACTION_DOWN && !resizing) resizeTouchSuppressed = false
         if (resizing) resizeTouchSuppressed = true
         if (resizeTouchSuppressed) return true

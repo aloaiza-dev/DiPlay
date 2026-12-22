@@ -1129,6 +1129,8 @@
     <string name="settings_lyrics_blur_description">將歌詞後方的 CarPlay 畫面模糊，讓玻璃呈現其色彩。會佔用少量處理器資源，車機過慢時會自動關閉。</string>
     <string name="settings_lyrics_switch_hint">在車機螢幕上雙擊膠囊可開啟側邊欄；在側邊欄上點按膠囊圖示可返回。兩者都僅在車輛靜止時可用。</string>
     <string name="settings_xpeng_title">小鵬</string>
+    <string name="settings_xpeng_full_screen">全螢幕開啟 CarPlay（實驗性）</string>
+    <string name="settings_xpeng_full_screen_description">每次 DiPlay 開啟 CarPlay 時，向 XPeng 系統要求整個螢幕。之後仍可將 CarPlay 移到分割畫面。下次開啟 CarPlay 時生效。</string>
     <string name="settings_xpeng_map_window">XPeng 儀表地圖視窗（實驗性）</string>
     <string name="settings_xpeng_map_window_description">僅在逐向導航期間，於儀表左側卡片位置顯示 iPhone 地圖卡片，邊緣與原廠卡片一樣平滑漸變。需要相容的 XPeng 主機。部分應用程式可能不提供此影片。立即開始與停止。請停車後檢查位置。</string>
     <string name="settings_cluster_map_zoom_steps">連線時的地圖縮放（iPhone 步數）</string>

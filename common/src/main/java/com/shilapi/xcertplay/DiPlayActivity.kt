@@ -121,6 +121,7 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import kotlin.math.roundToInt
+import com.shilapi.xcertplay.xpeng.XpengFullScreen
 import com.shilapi.xcertplay.xpeng.XpengMapWindow
 
 internal enum class SettingsCategory {
@@ -508,6 +509,8 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
         // CarPlay runs in its own task, so the launcher icon resumes this one. Settings opened from
         // CarPlay carry a "page" extra, which isLauncherIntent rejects.
         if (isLauncherIntent(intent) && CarPlayBackgroundSession.hasSession()) {
+            // Left open, this page flashes before full-screen CarPlay on every later icon tap.
+            if (XpengFullScreen.active(this)) { openProjection(); finish(); return }
             page = "home"; render(); openProjection(); return
         }
         page = requestedPage(intent) ?: "home"; render()
@@ -6908,7 +6911,9 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
         else open()
     }
     private fun openProjection() {
-        OwnScreenStart.start(this, CarPlayScreen.intent(this).addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT))
+        val intent = CarPlayScreen.intent(this).addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
+        if (XpengFullScreen.active(this) && XpengFullScreen.start(this, Intent(intent))) return
+        OwnScreenStart.start(this, intent)
     }
 
     /** Tracks a dialog the driver opened on Home so the update offer never stacks on it. */
@@ -7623,6 +7628,9 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
     // Routing changes affect the live cluster surface as soon as the host resumes.
     // Ask before saving them instead of promising to defer only part of the change.
     private fun xpengSettingsControls(card: LinearLayout) {
+        toggle(card, getString(R.string.settings_xpeng_full_screen),
+            getString(R.string.settings_xpeng_full_screen_description),
+            XpengFullScreen.enabled(this)) { XpengFullScreen.saveEnabled(this, it) }
         toggle(card, getString(R.string.settings_xpeng_cluster_guidance),
             getString(R.string.settings_xpeng_cluster_guidance_description),
             BydOutputSettings.xpengCluster(this)) { BydOutputSettings.setXpengCluster(this, it) }

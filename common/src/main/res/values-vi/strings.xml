@@ -1169,6 +1169,8 @@
     <string name="settings_lyrics_blur_description">Làm mờ hình CarPlay phía sau lời bài hát để kính mang màu của nó. Dùng một ít thời gian xử lý và tự tắt nếu hệ thống giải trí quá chậm.</string>
     <string name="settings_lyrics_switch_hint">Chạm hai lần vào thanh trên màn hình xe để mở bảng bên. Trên bảng, chạm biểu tượng thanh để quay lại. Cả hai chỉ hoạt động khi xe đứng yên.</string>
     <string name="settings_xpeng_title">XPeng</string>
+    <string name="settings_xpeng_full_screen">Mở CarPlay toàn màn hình (thử nghiệm)</string>
+    <string name="settings_xpeng_full_screen_description">Yêu cầu hệ thống XPeng dành toàn màn hình mỗi khi DiPlay mở CarPlay. Sau đó bạn vẫn có thể chuyển CarPlay sang chia đôi màn hình. Áp dụng ở lần mở CarPlay tiếp theo.</string>
     <string name="settings_xpeng_map_window">Cửa sổ bản đồ trên cụm đồng hồ XPeng (thử nghiệm)</string>
     <string name="settings_xpeng_map_window_description">Hiển thị thẻ bản đồ của iPhone ở vị trí thẻ bên trái của cụm đồng hồ, chỉ khi đang dẫn đường từng chặng, với viền mềm như thẻ gốc. Cần hệ thống giải trí XPeng được hỗ trợ. Một số ứng dụng dẫn đường có thể không cung cấp video này. Bắt đầu và dừng ngay. Hãy thử vị trí khi đỗ xe.</string>
     <string name="settings_cluster_map_zoom_steps">Thu phóng bản đồ khi kết nối (bước iPhone)</string>
