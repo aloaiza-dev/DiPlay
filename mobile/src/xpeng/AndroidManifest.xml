@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <!-- Adds Back (t0) to XPeng's window menu. Close (t1) is left out: it force-stops DiPlay and ends CarPlay.
+             An empty value hides the whole menu, split screen included. -->
+        <meta-data
+            android:name="com.xiaopeng.metadata.systemUI.toolbar"
+            android:value="t0" />
+    </application>
+</manifest>
