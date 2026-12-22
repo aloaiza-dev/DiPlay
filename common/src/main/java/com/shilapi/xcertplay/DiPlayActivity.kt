@@ -107,12 +107,16 @@ import com.shilapi.xcertplay.setup.SetupGuide
 import com.shilapi.xcertplay.transport.EvChargingConnectors
 import com.shilapi.xcertplay.update.BackgroundUpdateScheduler
 import com.shilapi.xcertplay.update.NoNewerReleaseException
+import com.shilapi.xcertplay.update.ReadyUpdate
+import com.shilapi.xcertplay.update.SilentInstall
+import com.shilapi.xcertplay.update.SilentUpdateInstaller
 import com.shilapi.xcertplay.update.UpdateApkExport
 import com.shilapi.xcertplay.update.UpdateApkIdentity
 import com.shilapi.xcertplay.update.UpdateAvailability
 import com.shilapi.xcertplay.update.UpdateCatalog
 import com.shilapi.xcertplay.update.UpdateChecksums
 import com.shilapi.xcertplay.update.UpdateClient
+import com.shilapi.xcertplay.update.UpdateInstallers
 import com.shilapi.xcertplay.update.UpdateRelease
 import com.shilapi.xcertplay.update.UpdateReleaseLookup
 import java.io.File
@@ -315,6 +319,12 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
     private var updateSavedUri: Uri? = null
     /** Runs the check of the public update copy; tests run it inline. */
     internal var updateInstallWorker: (Runnable) -> Unit = { Thread(it, "diplay-update-install").start() }
+    /** Tests replace it. */
+    internal var silentUpdateInstall: (File, () -> Unit) -> SilentInstall =
+        { apk, started -> SilentUpdateInstaller.install(applicationContext, apk, started) }
+    private var updateInstalling: File? = null
+    /** Opens the installer list when this page is in front again. */
+    private var updateInstallerOnReturn: Runnable? = null
     @Volatile private var updateStage = UpdateStage.IDLE
     @Volatile private var backupServer: SettingsBackupServer? = null
     @Volatile private var backupEndpoint: SettingsBackupEndpoint? = null
@@ -449,6 +459,13 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
         }
         scheduleBackgroundUpdateChecks()
         availableUpdate = UpdateAvailability.available(this, version())
+        ReadyUpdate.current?.let {
+            updateRelease = it.release
+            updateFile = it.file
+            updateSavedPath = it.savedPath
+            updateSavedUri = it.savedUri
+            updateStage = UpdateStage.READY
+        }
         enforceInterfaceSize()
         refreshAppearance()
         rememberLaunchAppearance()
@@ -613,6 +630,8 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
         super.onResume()
         WheelKeyService.restoreIfNeeded(this)
         XpengUsbConfirmRestore.restoreIfNeeded(this)
+        updateInstallerOnReturn?.let { handler.post(it) }
+        updateInstallerOnReturn = null
         // onCreate asks too, but a head unit that only sleeps keeps this screen, and the car's Bluetooth may
         // have been off when the last session ended.
         com.shilapi.xcertplay.hud.CarMusicLinkDrop.restoreIfNeeded(this)
@@ -3191,7 +3210,10 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
                         updateRelease = release
                         val keepsDownload = ready != null && release?.tagName == ready.tagName
                         // Another release replaces the download, also for an install that is still being prepared.
-                        if (!keepsDownload) updateFile = null
+                        if (!keepsDownload) {
+                            updateFile = null
+                            ReadyUpdate.current = null
+                        }
                         if (release == null) {
                             UpdateAvailability.clear(this)
                             updateStage = UpdateStage.UP_TO_DATE
@@ -3221,9 +3243,10 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
     @Volatile internal var updateApkCheck: (File) -> Unit = { UpdateApkIdentity.requireSameApp(applicationContext, it) }
 
     private fun openAvailableUpdate(release: UpdateRelease) {
+        val ready = updateStage == UpdateStage.READY && updateRelease?.tagName == release.tagName
         updateRelease = release
         updateMessage = null
-        updateStage = UpdateStage.AVAILABLE
+        if (!ready) updateStage = UpdateStage.AVAILABLE
         page = "settings"
         settingsCategory = SettingsCategory.ABOUT
         render()
@@ -3307,6 +3330,7 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
         lateinit var release: UpdateRelease
         updateStage = UpdateStage.DOWNLOADING
         updateFile = null
+        ReadyUpdate.current = null
         updateSavedPath = null
         updateSavedUri = null
         updateProgress = null
@@ -3362,6 +3386,7 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
                         updateFile = file
                         updateSavedPath = saved?.path
                         updateSavedUri = saved?.uri
+                        ReadyUpdate.current = ReadyUpdate(release, file, saved?.path, saved?.uri)
                         updateStage = UpdateStage.READY
                         render()
                     },
@@ -3391,6 +3416,8 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
     }
 
     private fun installApk(file: File) {
+        if (updateInstalling === file) return
+        updateInstalling = file
         // The public copy lets file managers such as MT Manager open the APK. The private provider URI is the fallback,
         // including when the driver deleted the public copy.
         // The public copy is outside the app's control, so it must still match the verified file. Hashing two
@@ -3398,11 +3425,43 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
         // A check meanwhile leaves the download in place, so it must not swallow the tap on Install.
         val savedUri = updateSavedUri
         updateInstallWorker(Runnable {
-            val publicUri = savedUri?.takeIf { sameContent(it, file) }
+            val silent = silentUpdateInstall(file) {
+                Log.i("DiPlay-Update", "install started: silent")
+                UpdateAvailability.recordInstall(applicationContext, System.currentTimeMillis(), "silent")
+                runOnUiThread { showUpdateMessage(getString(R.string.update_installing)) }
+            }
+            val installed = silent == SilentInstall.INSTALLED
+            val publicUri = if (installed) null else savedUri?.takeIf { sameContent(it, file) }
             runOnUiThread {
-                if (updateFile === file && !isFinishing && !isDestroyed) startInstaller(file, publicUri)
+                if (updateInstalling === file) updateInstalling = null
+                showUpdateMessage(null)
+                if (installed) return@runOnUiThread
+                val open = Runnable {
+                    if (updateFile === file && !isFinishing && !isDestroyed) startInstaller(file, publicUri)
+                }
+                // XPENG loses a window that opens while the one with the question closes.
+                if (silent == SilentInstall.NOT_INSTALLED_AFTER_QUESTION &&
+                    !lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
+                    updateInstallerOnReturn = open
+                    handler.postDelayed({ if (updateInstallerOnReturn === open) returnToSettings() }, RETURN_AFTER_DHIZUKU_MILLIS)
+                } else open.run()
             }
         })
+    }
+
+    /** XPENG shows its home screen, not this page, when Dhizuku's question closes. */
+    private fun returnToSettings() {
+        if (isFinishing || isDestroyed) return
+        runCatching {
+            startActivity(Intent(this, DiPlayActivity::class.java).putExtra("page", "settings")
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP))
+        }.onFailure { Log.w("DiPlay-Update", "could not return to Settings", it) }
+    }
+
+    private fun showUpdateMessage(message: String?) {
+        if (updateStage != UpdateStage.READY || updateMessage == message) return
+        updateMessage = message
+        refreshUpdateUi(updateGeneration)
     }
 
     private fun startInstaller(file: File, publicUri: Uri?) {
@@ -3412,8 +3471,16 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
         // Ask only when several installers exist. A lone system installer opens directly, as before.
-        val installers = packageManager.queryIntentActivities(view, PackageManager.MATCH_DEFAULT_ONLY).size
-        val launch = if (installers > 1) Intent.createChooser(view, null) else view
+        val found = packageManager.queryIntentActivities(view, PackageManager.MATCH_DEFAULT_ONLY)
+        val excluded = UpdateInstallers.excluded(found, BydOutputSettings.xpengClusterAvailable(this))
+        val installers = found.size - excluded.size
+        if (installers == 1 && excluded.isNotEmpty()) {
+            found.map { ComponentName(it.activityInfo.packageName, it.activityInfo.name) }
+                .single { it !in excluded }.let { view.component = it }
+        }
+        val launch = if (installers > 1) {
+            Intent.createChooser(view, null).putExtra(Intent.EXTRA_EXCLUDE_COMPONENTS, excluded.toTypedArray())
+        } else view
         val outcome = "${if (installers > 1) "chooser" else "direct"} uri=${if (publicUri != null) "public" else "provider"} installers=$installers"
         try {
             startActivity(launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
@@ -8352,6 +8419,8 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
     companion object {
         /** With nobody tapping, the start-up picker connects the last iPhone after this many seconds. */
         private const val STARTUP_PICKER_SECONDS = 8
+        /** Chosen on one car so that Dhizuku's window has closed; nothing guarantees it. */
+        private const val RETURN_AFTER_DHIZUKU_MILLIS = 1_200L
         private const val STATE_ASK_AGAIN_AUTOMATIC = "startup_picker_ask_again_automatic"
         private const val STARTUP_PICKER_TICK_MILLIS = 1000L
         /** Taller than a settings row: the driver taps it from the seat as the car starts. */

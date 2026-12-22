@@ -919,6 +919,7 @@
     <string name="update_download">Scarica aggiornamento</string>
     <string name="update_downloading">Download in corso · %1$d%%</string>
     <string name="update_verifying">Verifica in corso…</string>
+    <string name="update_installing">Installazione… DiPlay si chiude quando l’aggiornamento è installato. Riaprilo per continuare.</string>
     <string name="update_install">Installa %1$s</string>
     <string name="update_failed">Aggiornamento non riuscito</string>
     <string name="update_available_home">Aggiornamento disponibile</string>

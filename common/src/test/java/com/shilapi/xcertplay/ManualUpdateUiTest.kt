@@ -8,6 +8,8 @@ import android.view.ViewGroup
 import android.widget.Button
 import android.widget.TextView
 import com.shilapi.xcertplay.host.R
+import com.shilapi.xcertplay.update.ReadyUpdate
+import com.shilapi.xcertplay.update.SilentInstall
 import com.shilapi.xcertplay.update.UpdateAvailability
 import com.shilapi.xcertplay.update.UpdateChecksums
 import com.shilapi.xcertplay.update.UpdateRelease
@@ -44,7 +46,10 @@ class ManualUpdateUiTest {
     private val application: Application = RuntimeEnvironment.getApplication()
     private val publicCopy = Uri.parse("content://media/external/downloads/42")
 
-    @After fun clear() = UpdateAvailability.clearAllForTest(application)
+    @After fun clear() {
+        UpdateAvailability.clearAllForTest(application)
+        ReadyUpdate.current = null
+    }
 
     @Test fun settingsAboutDisplaysInstalledVersionAndCheckAction() {
         val controller = Robolectric.buildActivity(DiPlayActivity::class.java).setup()
@@ -478,11 +483,11 @@ class ManualUpdateUiTest {
 
         val prepared = holdInstall(activity)
         button(activity, activity.getString(R.string.update_install, "v99.0.0")).performClick()
-        // "Update available" on Home leads back to Download. The new attempt fails and leaves no file behind.
-        UpdateAvailability.save(application, release())
+        // "Update available" on Home offers a newer release. Its download fails and leaves no file behind.
+        UpdateAvailability.save(application, newerRelease())
         controller.pause().resume()
         ReflectionHelpers.callInstanceMethod<Unit>(activity, "openAvailableUpdate",
-            ReflectionHelpers.ClassParameter.from(UpdateRelease::class.java, release()))
+            ReflectionHelpers.ClassParameter.from(UpdateRelease::class.java, newerRelease()))
         activity.latestReleaseSupplier = { throw UnknownHostException("api.github.com") }
         button(activity, R.string.update_download).performClick()
         waitForUpdateThreads()
@@ -492,6 +497,93 @@ class ManualUpdateUiTest {
         assertNull(startedInstall())
 
         controller.pause().stop().destroy()
+    }
+
+    @Test fun aReadyDownloadOutlivesThePage() {
+        val apk = File(application.cacheDir, "update/test/DiPlay.apk").apply { parentFile!!.mkdirs(); writeBytes(byteArrayOf(1)) }
+        ReadyUpdate.current = ReadyUpdate(release(), apk, "Download/DiPlay/DiPlay.apk", publicCopy)
+        val controller = Robolectric.buildActivity(DiPlayActivity::class.java).setup()
+        val activity = controller.get()
+
+        // The notice on Home names the same release, so it must not ask for a second download.
+        ReflectionHelpers.callInstanceMethod<Unit>(activity, "openAvailableUpdate",
+            ReflectionHelpers.ClassParameter.from(UpdateRelease::class.java, release()))
+
+        assertTrue(shows(activity, activity.getString(R.string.update_install, "v99.0.0")))
+        assertEquals(apk, ReflectionHelpers.getField<File?>(activity, "updateFile"))
+        controller.pause().stop().destroy()
+    }
+
+    @Test fun aReadyDownloadThatAndroidDeletedIsNotOffered() {
+        ReadyUpdate.current = ReadyUpdate(release(), File(application.cacheDir, "update/gone.apk"), null, null)
+        val controller = Robolectric.buildActivity(DiPlayActivity::class.java).setup()
+
+        assertEquals("IDLE", stage(controller.get()))
+        controller.pause().stop().destroy()
+    }
+
+    @Test fun aSilentInstallOpensNoInstallerAndARefusedOneDoes() {
+        val controller = Robolectric.buildActivity(DiPlayActivity::class.java).setup()
+        val activity = controller.get()
+        makeReady(activity, release())
+        openAboutCategory(activity)
+        for (installs in listOf(true, false)) {
+            val prepared = holdInstall(activity)
+            var said = false
+            activity.silentUpdateInstall = { _, started ->
+                started()
+                said = shows(activity, activity.getString(R.string.update_installing))
+                if (installs) SilentInstall.INSTALLED else SilentInstall.NOT_INSTALLED
+            }
+            repeat(2) { button(activity, activity.getString(R.string.update_install, "v99.0.0")).performClick() }
+            // The second tap does not start a second install.
+            prepared.single().run()
+
+            assertTrue(said)
+            assertFalse(shows(activity, activity.getString(R.string.update_installing)))
+            assertEquals(if (installs) null else publicCopy, startedInstall()?.data)
+        }
+        controller.pause().stop().destroy()
+    }
+
+    @Test fun theInstallerListWaitsUntilThePageIsInFront() {
+        val controller = Robolectric.buildActivity(DiPlayActivity::class.java).setup()
+        val activity = controller.get()
+        makeReady(activity, release())
+        openAboutCategory(activity)
+        val prepared = holdInstall(activity)
+        activity.silentUpdateInstall = { _, _ -> SilentInstall.NOT_INSTALLED_AFTER_QUESTION }
+        button(activity, activity.getString(R.string.update_install, "v99.0.0")).performClick()
+        controller.pause().stop()
+
+        prepared.single().run()
+        assertNull(shadowOf(application).nextStartedActivity)
+        shadowOf(android.os.Looper.getMainLooper()).idleFor(2, java.util.concurrent.TimeUnit.SECONDS)
+        val back = shadowOf(application).nextStartedActivity
+        assertEquals(DiPlayActivity::class.java.name, back.component?.className)
+        assertEquals("settings", back.getStringExtra("page"))
+
+        controller.start().resume()
+        shadowOf(android.os.Looper.getMainLooper()).idle()
+        assertEquals(publicCopy, startedInstall()?.data)
+        controller.pause().stop().destroy()
+    }
+
+    @Test fun leavingThePageDuringAnInstallDoesNotBringItBack() {
+        val controller = Robolectric.buildActivity(DiPlayActivity::class.java).setup()
+        val activity = controller.get()
+        makeReady(activity, release())
+        openAboutCategory(activity)
+        val prepared = holdInstall(activity)
+        activity.silentUpdateInstall = { _, _ -> SilentInstall.NOT_INSTALLED }
+        button(activity, activity.getString(R.string.update_install, "v99.0.0")).performClick()
+        controller.pause().stop()
+
+        prepared.single().run()
+        assertEquals(publicCopy, startedInstall()?.data)
+        shadowOf(android.os.Looper.getMainLooper()).idleFor(2, java.util.concurrent.TimeUnit.SECONDS)
+        assertNull(shadowOf(application).nextStartedActivity)
+        controller.destroy()
     }
 
     @Test fun aHostThatCannotBeReachedIsNamedInPlainWords() {
@@ -549,8 +641,10 @@ class ManualUpdateUiTest {
             assertEquals(if (matches) "READY" else "FAILED", stage(activity))
             assertEquals(matches, shows(activity, activity.getString(R.string.update_install, "v99.0.0")))
             assertEquals(matches, ReflectionHelpers.getField<File?>(activity, "updateFile")?.isFile == true)
+            assertEquals(matches, ReadyUpdate.current != null)
 
             controller.pause().stop().destroy()
+            ReadyUpdate.current = null
         }
     }
 

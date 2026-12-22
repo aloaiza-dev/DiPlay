@@ -783,6 +783,7 @@
     <string name="update_download">Скачать обновление</string>
     <string name="update_downloading">Скачивание · %1$d%%</string>
     <string name="update_verifying">Проверка…</string>
+    <string name="update_installing">Установка… DiPlay закроется после установки обновления. Откройте его снова, чтобы продолжить.</string>
     <string name="update_install">Установить %1$s</string>
     <string name="update_failed">Не удалось обновить</string>
     <string name="update_available_home">Доступно обновление</string>

@@ -843,6 +843,7 @@
     <string name="update_download">下載更新</string>
     <string name="update_downloading">正在下載 · %1$d%%</string>
     <string name="update_verifying">正在驗證…</string>
+    <string name="update_installing">正在安裝… 更新安裝完成後 DiPlay 會關閉。請重新開啟以繼續。</string>
     <string name="update_install">安裝 %1$s</string>
     <string name="update_failed">更新失敗</string>
     <string name="update_available_home">有可用更新</string>

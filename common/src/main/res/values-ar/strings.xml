@@ -779,6 +779,7 @@
     <string name="update_download">تنزيل التحديث</string>
     <string name="update_downloading">جارٍ التنزيل · %1$d%%</string>
     <string name="update_verifying">جارٍ التحقق…</string>
+    <string name="update_installing">جارٍ التثبيت… يُغلق DiPlay عند تثبيت التحديث. افتحه مرة أخرى للمتابعة.</string>
     <string name="update_install">تثبيت %1$s</string>
     <string name="update_failed">فشل التحديث</string>
     <string name="update_available_home">يتوفر تحديث</string>

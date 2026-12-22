@@ -945,6 +945,7 @@
     <string name="update_download">Download update</string>
     <string name="update_downloading">Downloading · %1$d%%</string>
     <string name="update_verifying">Verifying…</string>
+    <string name="update_installing">Installing… DiPlay closes when the update is installed. Open it again to continue.</string>
     <string name="update_install">Install %1$s</string>
     <string name="update_failed">Update failed</string>
     <string name="update_available_home">Update available</string>

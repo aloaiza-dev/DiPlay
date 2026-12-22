@@ -934,6 +934,7 @@
     <string name="update_download">업데이트 다운로드</string>
     <string name="update_downloading">다운로드 중 · %1$d%%</string>
     <string name="update_verifying">확인 중…</string>
+    <string name="update_installing">설치 중… 업데이트가 설치되면 DiPlay가 종료됩니다. 계속하려면 다시 여세요.</string>
     <string name="update_install">%1$s 설치</string>
     <string name="update_failed">업데이트 실패</string>
     <string name="update_available_home">업데이트 사용 가능</string>

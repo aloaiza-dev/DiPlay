@@ -20,8 +20,8 @@ Rationale: stay rebaseable onto `upstream/main`, never duplicate the whole repo.
 - `upstream` flavor: identical to original DiPlay, signed with the generic
   `release` signingConfig.
 - XPENG-only source goes in `common/src/xpeng/...` / `mobile/src/xpeng/...`
-  (source sets wired, currently empty — no XPENG-only code exists yet beyond
-  flavor config).
+  (for example the Dhizuku update installer). Code that `common/src/main` calls needs a
+  no-op with the same name in `common/src/upstream/...`.
 
 ## Hard rules
 

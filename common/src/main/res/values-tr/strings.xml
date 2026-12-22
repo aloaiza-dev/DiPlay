@@ -903,6 +903,7 @@
     <string name="update_download">Güncellemeyi indir</string>
     <string name="update_downloading">İndiriliyor · %%%1$d</string>
     <string name="update_verifying">Doğrulanıyor…</string>
+    <string name="update_installing">Yükleniyor… Güncelleme yüklendiğinde DiPlay kapanır. Devam etmek için yeniden açın.</string>
     <string name="update_install">%1$s Yükle</string>
     <string name="update_failed">Güncelleme başarısız oldu</string>
     <string name="update_available_home">Güncelleme mevcut</string>

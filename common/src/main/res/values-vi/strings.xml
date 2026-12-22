@@ -925,6 +925,7 @@
     <string name="update_download">Tải xuống bản cập nhật</string>
     <string name="update_downloading">Đang tải xuống · %1$d%%</string>
     <string name="update_verifying">Đang xác minh…</string>
+    <string name="update_installing">Đang cài đặt… DiPlay sẽ đóng khi cài đặt xong bản cập nhật. Hãy mở lại để tiếp tục.</string>
     <string name="update_install">Cài đặt %1$s</string>
     <string name="update_failed">Cập nhật thất bại</string>
     <string name="update_available_home">Có bản cập nhật</string>

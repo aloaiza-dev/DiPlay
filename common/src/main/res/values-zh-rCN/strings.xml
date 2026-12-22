@@ -902,6 +902,7 @@
     <string name="update_download">下载更新</string>
     <string name="update_downloading">正在下载 · %1$d%%</string>
     <string name="update_verifying">正在校验…</string>
+    <string name="update_installing">正在安装… 更新安装完成后 DiPlay 会关闭。请重新打开以继续。</string>
     <string name="update_install">安装 %1$s</string>
     <string name="update_failed">更新失败</string>
     <string name="update_available_home">有可用更新</string>
