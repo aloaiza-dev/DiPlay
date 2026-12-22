@@ -10,6 +10,7 @@ import android.text.TextUtils
 import android.util.Log
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
+import com.shilapi.xcertplay.xpeng.XpengUsbConfirmRestore
 
 /**
  * An accessibility service to automatically check "Always allow / Use by default"
@@ -73,6 +74,13 @@ class UsbAutoConfirmService : AccessibilityService() {
     }
 
     override fun onInterrupt() { usbWindowId = null }
+
+    override fun onServiceConnected() { XpengUsbConfirmRestore.remember(this, true) }
+
+    override fun onUnbind(intent: Intent?): Boolean {
+        XpengUsbConfirmRestore.remember(this, false)
+        return super.onUnbind(intent)
+    }
 
     private fun visit(node: AccessibilityNodeInfo, depth: Int = 0, action: (AccessibilityNodeInfo) -> Boolean): Boolean {
         if (depth > 32) return false

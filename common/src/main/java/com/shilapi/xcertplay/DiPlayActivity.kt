@@ -123,6 +123,7 @@ import java.util.Locale
 import kotlin.math.roundToInt
 import com.shilapi.xcertplay.xpeng.XpengFullScreen
 import com.shilapi.xcertplay.xpeng.XpengMapWindow
+import com.shilapi.xcertplay.xpeng.XpengUsbConfirmRestore
 
 internal enum class SettingsCategory {
     OVERVIEW, CONNECTION, PERMISSIONS, DISPLAY, AUDIO, NAVIGATION, VEHICLE, LANGUAGE, DIAGNOSTICS, ADVANCED, ABOUT,
@@ -611,6 +612,7 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
     override fun onResume() {
         super.onResume()
         WheelKeyService.restoreIfNeeded(this)
+        XpengUsbConfirmRestore.restoreIfNeeded(this)
         // onCreate asks too, but a head unit that only sleeps keeps this screen, and the car's Bluetooth may
         // have been off when the last session ended.
         com.shilapi.xcertplay.hud.CarMusicLinkDrop.restoreIfNeeded(this)

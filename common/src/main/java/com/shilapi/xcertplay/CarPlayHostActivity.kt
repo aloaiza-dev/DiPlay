@@ -156,6 +156,7 @@ import kotlin.math.roundToInt
 import com.shilapi.xcertplay.xpeng.XpengClusterHost
 import com.shilapi.xcertplay.xpeng.XpengFullScreen
 import com.shilapi.xcertplay.xpeng.XpengResizeCover
+import com.shilapi.xcertplay.xpeng.XpengUsbConfirmRestore
 
 /**
  * Full-screen CarPlay host. It renders decoded video through a [TextureView], forwards touch to
@@ -1476,6 +1477,7 @@ open class CarPlayHostActivity : ComponentActivity() {
         super.onResume()
         WheelKeyServiceReset.cancelPendingRestart()
         WheelKeyService.restoreIfNeeded(this)
+        XpengUsbConfirmRestore.restoreIfNeeded(this)
         hostAppearanceResumed = true
         updateCallPopupGuard()
         val savedNightMode = AirPlayPersistence.loadCarPlayNightMode(this)
