@@ -2,7 +2,6 @@ package com.shilapi.xcertplay
 
 import android.content.Context
 import android.content.pm.ApplicationInfo
-import android.os.Build
 import android.provider.Settings
 import android.util.Log
 import com.shilapi.xcertplay.adb.AdbKeys
@@ -17,15 +16,6 @@ internal object CarHotspotSetup {
     fun isBydHeadUnit(context: Context): Boolean = BydOutputSettings.navigationAvailable(context) || runCatching {
         context.packageManager.getApplicationInfo("com.byd.carsettings", 0).flags and ApplicationInfo.FLAG_SYSTEM != 0
     }.getOrDefault(false)
-
-    /**
-     * The G9's shell holds the tethering permission its service checks, so the Android 11+ path
-     * (local ADB + CarHotspotStartMain) can start the saved hotspot. Verified 2026-12-20.
-     */
-    fun isXpengHeadUnit(): Boolean =
-        Build.MANUFACTURER.equals("XiaoPeng", ignoreCase = true) ||
-            Build.BRAND.equals("XPENG", ignoreCase = true) ||
-            Build.DEVICE == "au8295_xp"
 
     enum class Permission(val appOp: String) {
         HOTSPOT("WRITE_SETTINGS"), BOOT_LAUNCH("SYSTEM_ALERT_WINDOW");
