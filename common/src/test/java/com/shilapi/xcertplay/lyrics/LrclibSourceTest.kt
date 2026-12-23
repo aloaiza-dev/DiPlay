@@ -77,6 +77,19 @@ class LrclibSourceTest {
     }
 
     @Test
+    fun searchPrefersTheFileWithTheSmallestHoleWhenDurationsTie() {
+        val stuck = "[00:01.00] a\\n[02:00.00] b\\n[04:00.00] c"
+        val blankHole = "[00:01.00] a\\n[00:06.00]\\n[02:00.00] b\\n[04:00.00] c"
+        val complete = "[00:01.00] a\\n[01:00.00] a2\\n[02:00.00] b\\n[03:00.00] b2\\n[04:00.00] c"
+        val results = "[" + listOf(
+            entry("Matador", "Los Fabulosos Cadillacs", 276.0, synced = stuck),
+            entry("Matador", "Los Fabulosos Cadillacs", 276.0, synced = blankHole),
+            entry("Matador", "Los Fabulosos Cadillacs", 276.4, synced = complete),
+        ).joinToString(",") + "]"
+        assertEquals(complete.replace("\\n", "\n"), source("api/search" to results).fetch(query))
+    }
+
+    @Test
     fun searchAcceptsAnEditThatRunsSomeSecondsShorterOrLonger() {
         // The phone's version of a song can differ from LRCLIB's by about ten seconds: Otherside is 241 s on the
         // car and 250 to 258 s at LRCLIB.

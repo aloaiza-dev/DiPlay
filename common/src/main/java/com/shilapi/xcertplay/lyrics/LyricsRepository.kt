@@ -96,9 +96,9 @@ class LyricsRepository(
         // A song is about 2 KB, so 200 files are well under this; it guards against an odd, huge reply.
         const val MAX_BYTES = 1_000_000L
 
-        // The prefix is the cache version. A lookup that was weaker saved misses that would hide what this one
-        // finds, and files without the prefix are removed.
-        const val FILE_PREFIX = "v3-"
+        // The prefix is the cache version. A lookup that was weaker saved misses and worse files that would hide
+        // what this one finds, and files without the prefix are removed.
+        const val FILE_PREFIX = "v4-"
     }
 }
 

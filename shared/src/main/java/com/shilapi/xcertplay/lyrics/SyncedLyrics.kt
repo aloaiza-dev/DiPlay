@@ -20,4 +20,24 @@ class SyncedLyrics(val lines: List<LyricLine>) {
         }
         return found
     }
+
+    /** The longest time without a new line, up to [durationMillis] when known: a large one means missing lyrics. */
+    fun longestGapMillis(durationMillis: Long?): Long =
+        (lines.map { it.startMillis } + listOfNotNull(durationMillis)).zipWithNext { from, to -> to - from }.maxOrNull() ?: 0L
+
+    /** Some files leave out whole sections. A blank line ends a line that would look stuck until the next timestamp. */
+    fun withRests(durationMillis: Long?): SyncedLyrics {
+        val rested = lines.flatMapIndexed { index, line ->
+            val end = lines.getOrNull(index + 1)?.startMillis ?: durationMillis
+            val stuck = line.text.isNotBlank() && end != null && end - line.startMillis > LONG_GAP_MILLIS
+            if (stuck) listOf(line, LyricLine(line.startMillis + HOLD_MILLIS, "")) else listOf(line)
+        }
+        // The file's own blank after an added one would show as two rests in the rail.
+        return SyncedLyrics(rested.filterIndexed { index, line -> index == 0 || line.text.isNotBlank() || rested[index - 1].text.isNotBlank() })
+    }
+
+    private companion object {
+        const val LONG_GAP_MILLIS = 15_000L
+        const val HOLD_MILLIS = 10_000L
+    }
 }

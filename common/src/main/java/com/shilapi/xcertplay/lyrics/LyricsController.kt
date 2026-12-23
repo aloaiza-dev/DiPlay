@@ -275,7 +275,7 @@ internal class LyricsController(
                 when (outcome) {
                     is LyricsOutcome.Found -> {
                         Log.i(TAG, "track ${logId(query)}: ${outcome.lyrics.lines.size} lines")
-                        lyrics = outcome.lyrics
+                        lyrics = outcome.lyrics.withRests(query.durationMillis)
                         clearNotice()
                         render()
                         scheduleTick()

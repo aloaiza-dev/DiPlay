@@ -65,16 +65,21 @@ class LrclibSource(private val get: (url: String) -> String?) : LyricsSource {
         val wantedTitle = baseTitle(query.title)
         val wantedArtists = artistKeys(query.artist)
         var best: String? = null
-        var bestGap = Long.MAX_VALUE
+        var bestSeconds = Long.MAX_VALUE
+        var bestHole = Long.MAX_VALUE
         for (index in 0 until results.length()) {
             val entry = results.optJSONObject(index) ?: continue
             val lyrics = synced(entry) ?: continue
             if (artistKeys(entry.optString("artistName")).intersect(wantedArtists).isEmpty()) continue
             if (baseTitle(entry.optString("trackName")) != wantedTitle) continue
             val gap = durationGap(entry, query) ?: continue
-            if (gap < bestGap) {
+            // Whole seconds, because LRCLIB rounds some durations. In a tie, the file with the smallest hole wins.
+            val seconds = gap / 1000
+            val hole = LrcParser.parse(lyrics)?.longestGapMillis(query.durationMillis) ?: Long.MAX_VALUE
+            if (seconds < bestSeconds || (seconds == bestSeconds && hole < bestHole)) {
                 best = lyrics
-                bestGap = gap
+                bestSeconds = seconds
+                bestHole = hole
             }
         }
         return best

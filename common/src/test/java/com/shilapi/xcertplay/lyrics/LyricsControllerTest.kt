@@ -125,6 +125,18 @@ class LyricsControllerTest {
     }
 
     @Test
+    fun aLineHeldThroughALongGapGivesWayToANote() {
+        noAnimations()
+        lrc = { "[00:01.00]one\n[01:45.00]two" }
+        controller.start()
+        publish(np("Song", elapsed = 2_000L))
+        runJobs()
+        assertEquals("one", pillText().first())
+        advance(10_000L)
+        assertEquals(listOf("♪", "two"), pillText())
+    }
+
+    @Test
     fun aLiveStreamGetsNoLyricsAndNoNotice() {
         controller.start()
         publish(np("Song", elapsed = 2_000L).copy(durationMillis = 0L))
@@ -1003,7 +1015,7 @@ class LyricsControllerTest {
     @Test
     fun lyricsThatArriveOnARetryReplaceTheNotice() {
         var attempts = 0
-        lrc = { if (++attempts < 3) throw IOException("offline") else "[00:01.00]one\n[00:30.00]two" }
+        lrc = { if (++attempts < 3) throw IOException("offline") else "[00:10.00]one\n[00:24.00]two" }
         controller.start()
         publish(np("Song", elapsed = 2_000L))
         runJobs()
