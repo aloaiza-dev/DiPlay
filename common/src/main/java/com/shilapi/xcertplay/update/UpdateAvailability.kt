@@ -19,6 +19,10 @@ internal object UpdateAvailability {
     private const val PROMPTED_TAG = "prompted_tag"
     private const val OFFER_DIALOG = "offer_dialog"
 
+    /** The outcome of an install without an installer screen. The next version reads it, so it must not change. */
+    const val SILENT = "silent"
+    private const val SILENT_INSTALL_MILLIS = 5L * 60 * 1000
+
     internal const val CHECK_INTERVAL_MILLIS = 24L * 60 * 60 * 1000
 
     private fun preferences(context: Context) =
@@ -111,6 +115,15 @@ internal object UpdateAvailability {
 
     fun recordInstall(context: Context, nowMillis: Long, outcome: String) {
         preferences(context).edit().putString(LAST_INSTALL, outcome).putLong(LAST_INSTALL_MILLIS, nowMillis).apply()
+    }
+
+    /** Whether a silent install that the driver started has just replaced DiPlay. True once per install. */
+    fun takeSilentInstall(context: Context, nowMillis: Long): Boolean {
+        val values = preferences(context)
+        val recent = nowMillis - values.getLong(LAST_INSTALL_MILLIS, 0L) in 0..SILENT_INSTALL_MILLIS
+        if (values.getString(LAST_INSTALL, null) != SILENT || !recent) return false
+        values.edit().putString(LAST_INSTALL, "$SILENT installed").apply()
+        return true
     }
 
     /** One diagnostic line. Ages are relative so the report needs no clock or locale. */

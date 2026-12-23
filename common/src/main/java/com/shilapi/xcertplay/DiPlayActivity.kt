@@ -3427,7 +3427,7 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
         updateInstallWorker(Runnable {
             val silent = silentUpdateInstall(file) {
                 Log.i("DiPlay-Update", "install started: silent")
-                UpdateAvailability.recordInstall(applicationContext, System.currentTimeMillis(), "silent")
+                UpdateAvailability.recordInstall(applicationContext, System.currentTimeMillis(), UpdateAvailability.SILENT)
                 runOnUiThread { showUpdateMessage(getString(R.string.update_installing)) }
             }
             val installed = silent == SilentInstall.INSTALLED
